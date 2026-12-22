@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useRecorder } from '../speech/useRecorder'
+import { useRecorder, type Take } from '../speech/useRecorder'
 import { pickVoice, useSpeaker, useVoices } from '../speech/useSpeech'
 import { SpeechControls } from '../ui/SpeechControls'
+import { usePersistentStorage } from '../ui/usePersistentStorage'
 import { checkDb } from './checkDb'
 
 const SAMPLE = 'Sorry, I missed that last part. Could you say it again?'
@@ -10,8 +11,7 @@ const CHECKS = [
   '從主畫面開啟，下方顯示「主畫面 App」',
   '朗讀：慢速明顯比正常慢',
   '朗讀：可以暫停、繼續、停止',
-  '朗讀：開靜音模式後仍聽得到',
-  '錄音：連續錄三次都能播放',
+  '錄音：錄完播放，連續三次都聽得到',
   '錄音後再朗讀，音量正常',
   '儲存：完全關閉 App 再開，筆數還在',
   '備份：能存到「檔案」的 iCloud 雲碟',
@@ -25,6 +25,10 @@ const errorText = (e: unknown) => (e instanceof Error ? `${e.name}: ${e.message}
 const isStandalone = () =>
   matchMedia('(display-mode: standalone)').matches ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true
+
+const describeTake = (t: Take, i: number) =>
+  `第 ${i + 1} 次：錄了 ${t.recordedSeconds.toFixed(1)} 秒，檔案 ${t.fileSeconds?.toFixed(1) ?? '無法讀取'} 秒，` +
+  `音量 ${t.peak?.toFixed(3) ?? '無法讀取'}，${Math.round(t.kb)} KB${t.micMuted ? '，麥克風被靜音' : ''}`
 
 function Speech({ voices }: { voices: SpeechSynthesisVoice[] }) {
   const speaker = useSpeaker(pickVoice(voices))
@@ -40,8 +44,7 @@ function Speech({ voices }: { voices: SpeechSynthesisVoice[] }) {
   )
 }
 
-function Recorder() {
-  const recorder = useRecorder()
+function Recorder({ recorder }: { recorder: ReturnType<typeof useRecorder> }) {
   const recording = recorder.state === 'recording'
   return (
     <section>
@@ -54,20 +57,24 @@ function Recorder() {
       </button>
       {recorder.error && <p role="alert">{recorder.error}</p>}
       {recorder.url && !recording && <audio controls src={recorder.url} />}
+      {recorder.takes.map((take, i) => (
+        <p className="muted" key={i}>
+          {describeTake(take, i)}
+        </p>
+      ))}
     </section>
   )
 }
 
 function Storage() {
   const [count, setCount] = useState<number>()
-  const [persisted, setPersisted] = useState<boolean>()
+  const { persisted, request } = usePersistentStorage()
   const [status, setStatus] = useState('')
 
   const run = async (action?: () => Promise<unknown>, done = '') => {
     try {
       await action?.()
       setCount(await checkDb.entries.count())
-      setPersisted(await navigator.storage?.persisted?.())
       setStatus(done)
     } catch (e) {
       setStatus(e instanceof DOMException && e.name === 'AbortError' ? '已取消' : `失敗：${errorText(e)}`)
@@ -118,7 +125,7 @@ function Storage() {
           新增一筆
         </button>
         <button onClick={() => run(() => checkDb.entries.clear(), '已清空')}>清空</button>
-        <button onClick={() => run(() => navigator.storage.persist(), '已申請')}>申請持久儲存</button>
+        <button onClick={() => run(request, '已申請')}>申請持久儲存</button>
         <button onClick={backup}>備份</button>
       </div>
       <label>
@@ -139,6 +146,8 @@ function Storage() {
 
 export function DeviceCheck() {
   const voices = useVoices()
+  const recorder = useRecorder()
+  const storage = usePersistentStorage()
   const [passed, setPassed] = useState<string[]>([])
   const [offlineReady, setOfflineReady] = useState(false)
   const [copyStatus, setCopyStatus] = useState('')
@@ -157,6 +166,8 @@ export function DeviceCheck() {
     const lines = [
       ...environment,
       `語音：${voices.map((v) => `${v.name} ${v.lang}`).join(', ') || '無'}`,
+      `錄音：${recorder.takes.map(describeTake).join('；') || '沒有錄'}`,
+      `持久儲存：${storage.persisted ? '已允許' : '未允許'}`,
       ...CHECKS.map((c) => `${passed.includes(c) ? '[x]' : '[ ]'} ${c}`),
     ]
     try {
@@ -180,7 +191,7 @@ export function DeviceCheck() {
         ))}
       </section>
       <Speech voices={voices} />
-      <Recorder />
+      <Recorder recorder={recorder} />
       <Storage />
       <section>
         <h2>檢查清單</h2>
