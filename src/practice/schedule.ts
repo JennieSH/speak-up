@@ -1,0 +1,107 @@
+import { createEmptyCard, fsrs, Rating as FsrsRating, type State } from 'ts-fsrs'
+import type { Tag } from '../content/sentences'
+import type { Progress, Rating, Review } from '../data/db'
+import { newCardOrder, type DeckCard } from '../data/deck'
+
+export const NEW_PER_DAY = 5
+export const REVIEWS_PER_DAY = 30
+/** 說不出來的句子，至少隔這麼多張再出現 */
+const RETRY_GAP = 4
+const DAY_STARTS_AT_HOUR = 4
+/** 最多隔幾天。預設會拉到好幾個月，三個月內就練不到了。 */
+const MAX_INTERVAL_DAYS = 30
+
+const scheduler = fsrs({ enable_short_term: false, maximum_interval: MAX_INTERVAL_DAYS })
+const RATINGS = { again: FsrsRating.Again, hard: FsrsRating.Hard, good: FsrsRating.Good } as const
+
+/** 這個時間屬於哪個練習日，回傳那天凌晨 4 點（手機當地時間） */
+export function dayStart(time: number, offsetDays = 0): number {
+  const d = new Date(time)
+  const beforeStart = d.getHours() < DAY_STARTS_AT_HOUR ? 1 : 0
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - beforeStart + offsetDays, DAY_STARTS_AT_HOUR).getTime()
+}
+
+export function schedule(id: string, previous: Progress | undefined, rating: Rating, now: number): Progress {
+  const card = previous
+    ? {
+        due: new Date(previous.due),
+        last_review: new Date(previous.lastReview),
+        stability: previous.stability,
+        difficulty: previous.difficulty,
+        scheduled_days: previous.scheduledDays,
+        learning_steps: previous.learningSteps,
+        reps: previous.reps,
+        lapses: previous.lapses,
+        state: previous.state as State,
+      }
+    : createEmptyCard(new Date(now))
+  const next = scheduler.next(card, new Date(now), RATINGS[rating]).card
+  return {
+    id,
+    introducedAt: previous?.introducedAt ?? now,
+    due: next.due.getTime(),
+    lastReview: now,
+    stability: next.stability,
+    difficulty: next.difficulty,
+    scheduledDays: next.scheduled_days,
+    learningSteps: next.learning_steps,
+    reps: next.reps,
+    lapses: next.lapses,
+    state: next.state,
+  }
+}
+
+export type QueueInput = {
+  deck: DeckCard[]
+  progress: Progress[]
+  reviews: Review[]
+  now: number
+  tag?: Tag
+  extraNew?: { dayStart: number; count: number }
+}
+
+export type Queue = { next?: DeckCard; remaining: number; unseen: number }
+
+/** 今天的練習佇列完全由紀錄算出來，中途關掉 App 也能接著練 */
+export function buildQueue({ deck, progress, reviews, now, tag, extraNew }: QueueInput): Queue {
+  const today = dayStart(now)
+  const tomorrow = dayStart(now, 1)
+  const progressById = new Map(progress.map((p) => [p.id, p]))
+  const inTag = (c: DeckCard) => !tag || c.tag === tag
+
+  const todayReviews = reviews.filter((r) => r.at >= today)
+  const lastToday = new Map(todayReviews.map((r, index) => [r.cardId, { rating: r.rating, index }]))
+
+  const due = deck
+    .filter((c) => !lastToday.has(c.id) && (progressById.get(c.id)?.due ?? Infinity) < tomorrow)
+    .sort((a, b) => progressById.get(a.id)!.due - progressById.get(b.id)!.due)
+  const reviewed = [...lastToday.keys()].filter((id) => (progressById.get(id)?.introducedAt ?? today) < today).length
+  const introduced = progress.filter((p) => p.introducedAt >= today).length
+
+  const newQuota = reviewed + due.length >= REVIEWS_PER_DAY ? 0 : NEW_PER_DAY
+  const extra = extraNew?.dayStart === today ? extraNew.count : 0
+  const unseen = newCardOrder(deck).filter((c) => !progressById.has(c.id) && inTag(c))
+
+  const main = [
+    ...due.filter(inTag).slice(0, Math.max(0, REVIEWS_PER_DAY - reviewed)),
+    ...unseen.slice(0, Math.max(0, newQuota + extra - introduced)),
+  ]
+  const retries = deck
+    .filter((c) => lastToday.get(c.id)?.rating === 'again' && inTag(c))
+    .sort((a, b) => lastToday.get(a.id)!.index - lastToday.get(b.id)!.index)
+
+  const retry = retries[0]
+  const retryReady = retry && todayReviews.length - lastToday.get(retry.id)!.index > RETRY_GAP
+  return {
+    next: retryReady ? retry : (main[0] ?? retry),
+    remaining: main.length + retries.length,
+    unseen: unseen.length,
+  }
+}
+
+/** 本週（星期一開始）練了幾天 */
+export function daysPracticedThisWeek(reviews: Review[], now: number): number {
+  const weekday = (new Date(dayStart(now)).getDay() + 6) % 7
+  const monday = dayStart(now, -weekday)
+  return new Set(reviews.filter((r) => r.at >= monday).map((r) => dayStart(r.at))).size
+}

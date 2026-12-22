@@ -1,0 +1,102 @@
+import 'fake-indexeddb/auto'
+import { beforeEach, expect, test } from 'vitest'
+import { sentences } from '../content/sentences'
+import { createCard, deleteCard, rateCard, resetCard, saveCard } from './actions'
+import { createBackup, parseBackup, restoreBackup, toAnkiCsv } from './backup'
+import { db, getMeta } from './db'
+import { mergeDeck } from './deck'
+
+const { id: _, ...content } = sentences[0]!
+const DAY = 86_400_000
+
+beforeEach(async () => {
+  await Promise.all(db.tables.map((t) => t.clear()))
+})
+
+async function seed() {
+  await createCard({ ...content, answer: 'Mine "quoted"' })
+  await saveCard('repair-001', { ...content, answer: 'Edited' })
+  await rateCard('repair-001', 'good')
+  await rateCard('repair-002', 'again')
+  await db.captures.add({ meaning: '想借吹風機', said: '', context: '', createdAt: 1 })
+}
+
+test('備份成文字，清空後還原，資料完全相同', async () => {
+  await seed()
+  const before = await createBackup(123)
+  const file = JSON.stringify(before)
+  await Promise.all(db.tables.map((t) => t.clear()))
+  await restoreBackup(parseBackup(file))
+  expect(await createBackup(123)).toEqual(before)
+  expect(before.cards).toHaveLength(2)
+  expect((await getMeta()).lastBackupAt).toBe(123)
+})
+
+test('還原會完整覆蓋現有資料，之後還能繼續練', async () => {
+  await rateCard('repair-001', 'good')
+  const backup = await createBackup()
+  await seed()
+  await restoreBackup(backup)
+  expect(await db.cards.count()).toBe(0)
+  expect(await db.reviews.count()).toBe(1)
+  await rateCard('repair-003', 'good')
+  expect(await db.reviews.count()).toBe(2)
+})
+
+test('壞掉的檔案會被擋下，不動到現有資料', async () => {
+  await seed()
+  const good = await createBackup()
+  const bad = [
+    'hello',
+    'null',
+    '{}',
+    JSON.stringify(good).slice(0, -20),
+    JSON.stringify({ ...good, version: 2 }),
+    JSON.stringify({ ...good, reviews: undefined }),
+    JSON.stringify({ ...good, progress: [{ ...good.progress[0], due: '明天' }] }),
+    JSON.stringify({ ...good, cards: [{ ...good.cards[0], tag: 'nope' }] }),
+  ]
+  for (const source of bad) expect(() => parseBackup(source)).toThrow()
+})
+
+test('寫入中途失敗會保留原本的資料', async () => {
+  await seed()
+  const before = await createBackup(1)
+  const duplicated = { ...before, captures: [before.captures[0]!, before.captures[0]!] }
+  await expect(restoreBackup(duplicated)).rejects.toThrow()
+  expect(await createBackup(1)).toEqual(before)
+})
+
+test('同一天重複自評只影響一次排程，但都留紀錄', async () => {
+  const now = Date.now()
+  await rateCard('repair-001', 'again', now)
+  const first = await db.progress.get('repair-001')
+  await rateCard('repair-001', 'good', now + 1000)
+  expect(await db.progress.get('repair-001')).toEqual(first)
+  expect(await db.reviews.count()).toBe(2)
+  await rateCard('repair-001', 'good', now + DAY)
+  expect((await db.progress.get('repair-001'))!.reps).toBe(2)
+})
+
+test('改回內建內容保留練習紀錄，刪除自己的句子則一起刪', async () => {
+  await seed()
+  await resetCard('repair-001')
+  expect(await db.progress.get('repair-001')).toBeDefined()
+  const mine = (await db.cards.toArray())[0]!
+  await rateCard(mine.id, 'good')
+  await deleteCard(mine.id)
+  expect(await db.cards.count()).toBe(0)
+  expect(await db.progress.get(mine.id)).toBeUndefined()
+})
+
+test('存成卡片時，待整理的那筆一起移除', async () => {
+  await seed()
+  const capture = (await db.captures.toArray())[0]!
+  await createCard(content, capture.id)
+  expect(await db.captures.count()).toBe(0)
+})
+
+test('Anki CSV 會跳脫引號和 HTML', () => {
+  const deck = mergeDeck([{ ...sentences[0]!, answer: 'Say "a < b"', alternatives: [], note: '' }], [])
+  expect(toAnkiCsv(deck).split('\n').at(-1)).toContain('"<b>Say ""a &lt; b""</b>","speak-up::repair"')
+})

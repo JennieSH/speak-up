@@ -1,0 +1,14 @@
+# 含個人背景，不要推到公開 repo
+BRIEF.md
+
+node_modules
+dist
+.DS_Store
+*.local
+.env*
+
+# 備份檔含個人句子
+speak-up-backup-*
+
+# 本機的 Claude 設定
+.claude
