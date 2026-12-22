@@ -51,10 +51,10 @@ test('間隔：說不出來隔天再練，越熟隔越久，但不超過 30 天'
   expect(p.introducedAt).toBe(NOW)
 })
 
-test('新句子：自己的優先，其餘四個情境輪流', () => {
+test('新句子：自己的優先，其餘各情境輪流', () => {
   const order = newCardOrder([...deck, mine('b', 2), mine('a', 1)])
-  expect(order.slice(0, 7).map((c) => c.id)).toEqual([
-    'a', 'b', 'repair-001', 'smalltalk-001', 'class-001', 'housing-001', 'repair-002',
+  expect(order.slice(0, 9).map((c) => c.id)).toEqual([
+    'a', 'b', 'repair-001', 'smalltalk-001', 'class-001', 'housing-001', 'travel-001', 'dining-001', 'repair-002',
   ])
 })
 
@@ -71,7 +71,7 @@ test('只練某個情境', () => {
 
 test('說不出來的隔 4 張再出現，直到說出來為止', () => {
   const shown = practise((id, times) => (id === 'repair-001' && times < 3 ? 'again' : 'good'))
-  expect(shown.slice(0, 6)).toEqual(['repair-001', 'smalltalk-001', 'class-001', 'housing-001', 'repair-002', 'repair-001'])
+  expect(shown.slice(0, 6)).toEqual(['repair-001', 'smalltalk-001', 'class-001', 'housing-001', 'travel-001', 'repair-001'])
   expect(shown.filter((id) => id === 'repair-001')).toHaveLength(3)
 })
 
