@@ -6,6 +6,7 @@ import { pickVoice, saveVoice, useSpeaker, useVoices } from '../speech/useSpeech
 import { shareFile } from './share'
 import { SpeechControls } from './SpeechControls'
 import { useDeck } from './useDeck'
+import { usePersistentStorage } from './usePersistentStorage'
 
 const formatTime = (time?: number) =>
   time ? new Date(time).toLocaleString('zh-TW', { dateStyle: 'medium', timeStyle: 'short' }) : '從來沒有'
@@ -19,6 +20,7 @@ export function SettingsPage() {
   const current = useLiveQuery(() => createBackup())
   const [incoming, setIncoming] = useState<Backup>()
   const [message, setMessage] = useState('')
+  const storage = usePersistentStorage()
 
   const attempt = async (action: () => Promise<string>) => {
     try {
@@ -125,6 +127,8 @@ export function SettingsPage() {
           </div>
         )}
         <p role="status">{message}</p>
+        <p className="muted">持久儲存：{storage.persisted ? '已允許，系統不會自動清掉資料' : '未允許，手機空間不足時資料可能被清掉'}</p>
+        {storage.persisted === false && <button onClick={storage.request}>申請持久儲存</button>}
       </section>
 
       <VoiceSettings />

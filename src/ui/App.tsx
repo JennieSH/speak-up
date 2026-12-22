@@ -4,6 +4,7 @@ import { DeviceCheck } from '../device-check/DeviceCheck'
 import { PracticePage } from '../practice/PracticePage'
 import { SentencesPage } from './SentencesPage'
 import { SettingsPage } from './SettingsPage'
+import { useAutoPersistence } from './usePersistentStorage'
 
 const PAGES = { practice: '練習', capture: '記一句', sentences: '句子', settings: '設定' } as const
 type Page = keyof typeof PAGES
@@ -12,12 +13,11 @@ export function App() {
   const [page, setPage] = useState<Page>('practice')
   const [practising, setPractising] = useState(false)
   const [hash, setHash] = useState(location.hash)
+  useAutoPersistence()
 
   useEffect(() => {
     const update = () => setHash(location.hash)
     addEventListener('hashchange', update)
-    // 請瀏覽器不要自動清掉資料，不一定會通過
-    void navigator.storage?.persist?.()
     return () => removeEventListener('hashchange', update)
   }, [])
 
