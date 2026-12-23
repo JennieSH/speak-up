@@ -4,6 +4,12 @@
 
 可以加到 iPhone 主畫面離線使用。沒有後端，個人資料只存在手機上。
 
+## 畫面
+
+| 首頁 | 看情境開口說 | 看答案、自評 | 記一句 |
+|---|---|---|---|
+| ![首頁：今天還有幾張](docs/screenshots/home.png) | ![中文情境和提示](docs/screenshots/situation.png) | ![答案、其他說法和自評按鈕](docs/screenshots/answer.png) | ![記下剛剛不會講的句子](docs/screenshots/capture.png) |
+
 ## 練習規則
 
 達標標準：看到情境後 3 秒內開口，不看提示，講完一句意思正確、對方聽得懂的話。不用和答案一字不差。
