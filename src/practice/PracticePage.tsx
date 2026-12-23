@@ -59,7 +59,7 @@ export function PracticePage({ practising, onPractisingChange, onBackup }: Props
 
   return (
     <>
-      <h1>speak-up</h1>
+      <h1>開口說</h1>
       {needRefresh && (
         <p className="notice">
           有新版本。<button onClick={() => updateServiceWorker(true)}>更新</button>
