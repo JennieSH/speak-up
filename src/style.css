@@ -156,6 +156,9 @@ p.cell { margin: 0; }
 }
 .flashcard.leaving { transform: translateX(-110%); opacity: 0; transition: transform 0.2s ease-in, opacity 0.2s ease-in; }
 @keyframes card-in { from { transform: translateX(3rem); opacity: 0; } }
+.session { animation: session-in 0.25s ease-out; }
+.session.leaving { transform: translateY(4rem); opacity: 0; transition: transform 0.18s ease-in, opacity 0.18s ease-in; }
+@keyframes session-in { from { transform: translateY(4rem); opacity: 0; } }
 .session-bar { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
 .session-bar progress { flex: 1; min-width: 0; }
 .round { flex: none; width: 44px; padding: 0; border-radius: 50%; }

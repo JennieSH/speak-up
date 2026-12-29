@@ -5,6 +5,7 @@ import { TAG_OPTIONS, type Tag } from '../content/sentences'
 import { addExtraNew } from '../data/actions'
 import { db, getMeta } from '../data/db'
 import { Icon } from '../ui/Icon'
+import { animationEnd } from '../ui/motion'
 import { Select } from '../ui/Select'
 import { useDeck } from '../ui/useDeck'
 import { PracticeCard } from './PracticeCard'
@@ -17,6 +18,7 @@ type Props = { onPractisingChange: (practising: boolean) => void; practising: bo
 
 export function PracticePage({ practising, onPractisingChange, onBackup }: Props) {
   const [tag, setTag] = useState<Tag>()
+  const [leaving, setLeaving] = useState(false)
   const [now, setNow] = useState(Date.now)
   const deck = useDeck()
   const data = useLiveQuery(async () => ({
@@ -45,15 +47,22 @@ export function PracticePage({ practising, onPractisingChange, onBackup }: Props
     if (finished) onPractisingChange(false)
   }, [finished, onPractisingChange])
 
+  const leave = async () => {
+    setLeaving(true)
+    await animationEnd(180)
+    setLeaving(false)
+    onPractisingChange(false)
+  }
+
   if (!deck || !data || !queue) return null
 
   const { progress, reviews, cards, meta } = data
 
   if (practising && queue.next) {
     return (
-      <>
+      <div className={leaving ? 'session leaving' : 'session'}>
         <header className="session-bar">
-          <button className="round" aria-label="結束練習" onClick={() => onPractisingChange(false)}>
+          <button className="round" aria-label="結束練習" onClick={leave}>
             <Icon name="close" />
           </button>
           <progress aria-label="今天的進度" value={queue.done} max={queue.done + queue.remaining} />
@@ -64,7 +73,7 @@ export function PracticePage({ practising, onPractisingChange, onBackup }: Props
           card={queue.next}
           progress={progress.find((p) => p.id === queue.next?.id)}
         />
-      </>
+      </div>
     )
   }
 
