@@ -24,6 +24,8 @@ export type Review = { id: number; cardId: string; rating: Rating; at: number }
 export type Capture = { id: number; meaning: string; said: string; context: string; createdAt: number }
 export type Meta = {
   lastBackupAt?: number
+  /** 上次關閉備份提醒的時間 */
+  backupReminderClosedAt?: number
   extraNew?: { dayStart: number; count: number }
   /** 題庫裡關掉的主題。undefined 代表還沒選過。 */
   hiddenTags?: Tag[]

@@ -87,7 +87,7 @@ Under **設定** (Settings) → **題庫** (Sentence library) → **分類** (Ca
 > [!WARNING]
 > If you remove the app from your Home Screen or change phones, your sentences and practice history are gone. A backup file is the only way to get them back.
 
-- **Back up**: go to **設定** (Settings) → **立即備份** (Back up now) → **Save to Files**. iCloud Drive is a good place for it. The home screen reminds you after 7 days without a backup.
+- **Back up**: go to **設定** (Settings) → **立即備份** (Back up now) → **Save to Files**. iCloud Drive is a good place for it. The home screen reminds you after 30 days without a backup. You can dismiss the reminder, and it comes back after 14 days if you still haven't backed up.
 - **Restore**: go to **設定** (Settings) → **從備份檔還原** (Restore from a backup). This **replaces everything on your phone** rather than merging, so pick your latest backup.
 - **Restore built-in sentences**: **設定** (Settings) → **恢復內建句子** turns every built-in topic back on and changes the built-in sentences you edited back to the original text. Your progress and your own sentences are kept.
 - **Clear everything**: **設定** (Settings) → **清空全部資料** deletes your sentences, practice history, and settings, as if you had just installed the app. Only a backup file can bring them back, so back up first.

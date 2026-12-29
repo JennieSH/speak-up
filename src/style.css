@@ -239,6 +239,9 @@ button.cell:focus-visible { outline-offset: -3px; }
 p.notice { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
 .home > .notice { margin: 0 0 var(--s3); }
 .notice button { flex: none; }
+.notice > span:first-child { margin-right: auto; }
+.notice > .dismiss { width: 44px; margin: 0 calc(-1 * var(--s2)) 0 calc(-1 * var(--s2)); padding: 0; border-color: transparent; color: var(--muted); }
+.dismiss > .icon { width: 20px; height: 20px; }
 .toaster { position: fixed; inset: auto var(--s5) calc(var(--nav) + var(--s4) + var(--safe-bottom)); display: grid; place-items: center; pointer-events: none; }
 .toaster p { margin: 0; padding: var(--s2) var(--s5); border-radius: 999px; background: var(--text); color: var(--bg); animation: toast-in 0.2s ease-out; }
 @keyframes toast-in { from { transform: translateY(12px); opacity: 0; } }

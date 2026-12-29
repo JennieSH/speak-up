@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import type { Tag } from '../content/sentences'
 import { addExtraNew } from '../data/actions'
-import { db, getMeta } from '../data/db'
+import { db, getMeta, updateMeta } from '../data/db'
 import { tagOptionsIn } from '../data/deck'
+import { shouldRemindBackup } from '../data/reminder'
 import { Icon } from '../ui/Icon'
 import { animationEnd } from '../ui/motion'
 import { Select } from '../ui/Select'
@@ -13,7 +14,6 @@ import { PracticeCard } from './PracticeCard'
 import { buildQueue, daysPracticedThisWeek, summarizeToday } from './schedule'
 import { Setup } from './Setup'
 
-const WEEK = 7 * 86_400_000
 const DAYS_GOAL = 5
 
 type Props = {
@@ -91,7 +91,7 @@ export function PracticePage({ practising, onPractisingChange, onOpenSettings, o
   }
 
   const firstActivity = Math.min(...reviews.slice(0, 1).map((r) => r.at), ...cards.map((c) => c.createdAt))
-  const needsBackup = Number.isFinite(firstActivity) && now - (meta.lastBackupAt ?? firstActivity) > WEEK
+  const needsBackup = shouldRemindBackup(meta, firstActivity, now)
   const done = queue.remaining === 0
   const days = daysPracticedThisWeek(reviews, now)
   const summary = summarizeToday({ deck, progress, reviews, now })
@@ -126,7 +126,15 @@ export function PracticePage({ practising, onPractisingChange, onOpenSettings, o
       )}
       {needsBackup && (
         <p className="notice">
-          超過 7 天沒備份了。<button onClick={onOpenSettings}>去備份</button>
+          <span>超過 30 天沒備份了。</span>
+          <button onClick={onOpenSettings}>去備份</button>
+          <button
+            className="dismiss"
+            aria-label="關閉備份提醒"
+            onClick={() => updateMeta({ backupReminderClosedAt: Date.now() })}
+          >
+            <Icon name="close" />
+          </button>
         </p>
       )}
 
