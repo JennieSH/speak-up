@@ -66,11 +66,16 @@ export function SentencesPage() {
         <h1>句子</h1>
         <button onClick={() => setEditing('new')}>新增</button>
       </header>
-      <label>
-        搜尋
-        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
-      </label>
-      <Select label="分類" value={tag} options={[['', '全部'], ...TAG_OPTIONS]} onChange={setTag} />
+      <div className="filters">
+        <input
+          type="search"
+          aria-label="搜尋"
+          placeholder="搜尋中英文"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <Select label="分類" hideLabel value={tag} options={[['', '全部分類'], ...TAG_OPTIONS]} onChange={setTag} />
+      </div>
       <p className="muted">{shown?.length ?? 0} 句，點一下可以編輯</p>
       <ul className="list">
         {shown?.map((c) => (
