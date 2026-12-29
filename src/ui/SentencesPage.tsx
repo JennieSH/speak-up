@@ -3,7 +3,9 @@ import { TAG_OPTIONS, type Tag } from '../content/sentences'
 import { createCard, deleteCard, resetCard, saveCard } from '../data/actions'
 import type { DeckCard } from '../data/deck'
 import { CardForm } from './CardForm'
+import { ConfirmButton } from './ConfirmButton'
 import { Select } from './Select'
+import { showToast } from './Toast'
 import { useDeck } from './useDeck'
 
 export function SentencesPage() {
@@ -23,31 +25,38 @@ export function SentencesPage() {
           submitLabel="儲存"
           onSubmit={async (content) => {
             await (card ? saveCard(card.id, content) : createCard(content))
+            showToast('已儲存')
             close()
           }}
           onCancel={close}
         />
         {card?.source === 'mine' && (
-          <button
-            onClick={async () => {
-              if (!confirm('刪除這句和它的練習進度？刪除後無法復原。')) return
+          <ConfirmButton
+            title="刪除這句？"
+            detail="練習進度會一起刪除，無法復原。"
+            action="刪除"
+            onConfirm={async () => {
               await deleteCard(card.id)
+              showToast('已刪除')
               close()
             }}
           >
             刪除這句
-          </button>
+          </ConfirmButton>
         )}
         {card?.source === 'edited' && (
-          <button
-            onClick={async () => {
-              if (!confirm('放棄你的修改，改回內建內容？練習進度會保留。')) return
+          <ConfirmButton
+            title="改回內建內容？"
+            detail="你的修改會消失，練習進度會保留。"
+            action="改回內建內容"
+            onConfirm={async () => {
               await resetCard(card.id)
+              showToast('已改回內建內容')
               close()
             }}
           >
             改回內建內容
-          </button>
+          </ConfirmButton>
         )}
       </>
     )

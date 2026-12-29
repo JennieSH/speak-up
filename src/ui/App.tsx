@@ -5,6 +5,7 @@ import { PracticePage } from '../practice/PracticePage'
 import { Icon } from './Icon'
 import { SentencesPage } from './SentencesPage'
 import { SettingsPage } from './SettingsPage'
+import { Toaster } from './Toast'
 import { useAutoPersistence } from './usePersistentStorage'
 
 const PAGES = { practice: '練習', capture: '記一句', sentences: '句子', settings: '設定' } as const
@@ -39,6 +40,7 @@ export function App() {
         {page === 'sentences' && <SentencesPage />}
         {page === 'settings' && <SettingsPage />}
       </main>
+      <Toaster />
       {!inSession && (
         <nav>
           {(Object.keys(PAGES) as Page[]).map((key) => (

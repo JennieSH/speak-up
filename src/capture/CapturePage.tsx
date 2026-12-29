@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { createCard, type CardContent } from '../data/actions'
 import { db, type Capture } from '../data/db'
 import { CardForm } from '../ui/CardForm'
+import { ConfirmButton } from '../ui/ConfirmButton'
+import { showToast } from '../ui/Toast'
 import { buildPrompt, parseReply } from './prompt'
 
 export function CapturePage() {
@@ -21,6 +23,7 @@ export function CapturePage() {
       setSaid('')
       setContext('')
       setError('')
+      showToast('已記下來')
     } catch (e) {
       setError(`沒有存成功：${e instanceof Error ? e.message : e}`)
     }
@@ -89,7 +92,10 @@ function CaptureItem({ capture }: { capture: Capture }) {
         <CardForm
           initial={draft}
           submitLabel="存成卡片"
-          onSubmit={(content) => createCard(content, capture.id)}
+          onSubmit={async (content) => {
+            await createCard(content, capture.id)
+            showToast('已存成卡片')
+          }}
           onCancel={() => setDraft(undefined)}
         />
       ) : (
@@ -108,9 +114,17 @@ function CaptureItem({ capture }: { capture: Capture }) {
               拆成卡片
             </button>
             <button onClick={fillByHand}>自己填</button>
-            <button onClick={() => confirm('刪除這筆？刪除後無法復原。') && db.captures.delete(capture.id)}>
+            <ConfirmButton
+              title="刪除這筆？"
+              detail="刪除後無法復原。"
+              action="刪除"
+              onConfirm={async () => {
+                await db.captures.delete(capture.id)
+                showToast('已刪除')
+              }}
+            >
               刪除
-            </button>
+            </ConfirmButton>
           </div>
         </>
       )}
