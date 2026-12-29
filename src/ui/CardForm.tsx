@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import { TAG_OPTIONS, type Tag } from '../content/sentences'
 import type { CardContent } from '../data/actions'
+import { Icon } from './Icon'
 import { Select } from './Select'
 import { Sheet } from './Sheet'
 
@@ -62,24 +63,28 @@ export function CardForm({ initial, title, submitLabel, notice, onSubmit, onClos
       }
     >
       {(close) => (
-        <>
+        <div className="stack">
           <form id={id} onSubmit={(e) => submit(e, close)}>
             {error && <p role="alert">{error}</p>}
             {notice && <p className="notice">{notice}</p>}
             <label>
               中文情境
-              <textarea rows={3} value={situation} onChange={(e) => setSituation(e.target.value)} />
+              <textarea rows={2} value={situation} onChange={(e) => setSituation(e.target.value)} />
             </label>
             <label>
               最自然的英文
-              <textarea lang="en" rows={3} value={answer} onChange={(e) => setAnswer(e.target.value)} />
+              <textarea lang="en" rows={2} value={answer} onChange={(e) => setAnswer(e.target.value)} />
             </label>
             <details className="more" open={hasMore}>
-              <summary>更多欄位（選填）</summary>
+              <summary>
+                更多欄位（選填）
+                <Icon name="down" />
+              </summary>
+              <div className="stack">
               <Select label="分類" value={tag} options={TAG_OPTIONS} onChange={setTag} />
               <label>
                 其他說法（一行一種）
-                <textarea lang="en" rows={3} value={alternatives} onChange={(e) => setAlternatives(e.target.value)} />
+                <textarea lang="en" rows={2} value={alternatives} onChange={(e) => setAlternatives(e.target.value)} />
               </label>
               <label>
                 關鍵字提示（用逗號分開）
@@ -87,12 +92,13 @@ export function CardForm({ initial, title, submitLabel, notice, onSubmit, onClos
               </label>
               <label>
                 語氣或常見錯誤
-                <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
+                <textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
               </label>
+              </div>
             </details>
           </form>
           {children?.(close)}
-        </>
+        </div>
       )}
     </Sheet>
   )

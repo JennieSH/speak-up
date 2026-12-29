@@ -4,6 +4,7 @@ import { createCard, type CardContent } from '../data/actions'
 import { db, type Capture } from '../data/db'
 import { CardForm } from '../ui/CardForm'
 import { ConfirmButton } from '../ui/ConfirmButton'
+import { Icon } from '../ui/Icon'
 import { showToast } from '../ui/Toast'
 import { buildPrompt, parseReply } from './prompt'
 
@@ -90,13 +91,20 @@ function CaptureItem({ capture }: { capture: Capture }) {
 
   return (
     <details className="item">
-      <summary>{capture.meaning}</summary>
+      <summary>
+        {capture.meaning}
+        <Icon name="down" />
+      </summary>
+      <div className="stack">
       {capture.said && <p className="muted">當時說：{capture.said}</p>}
       {capture.context && <p className="muted">情境：{capture.context}</p>}
       {message && <p role="status">{message}</p>}
       <button onClick={copy}>複製 prompt</button>
       <details>
-        <summary>看 prompt</summary>
+        <summary>
+          看 prompt
+          <Icon name="down" />
+        </summary>
         <pre>{prompt}</pre>
       </details>
       <label>
@@ -119,6 +127,7 @@ function CaptureItem({ capture }: { capture: Capture }) {
         >
           刪除
         </ConfirmButton>
+      </div>
       </div>
       {draft && (
         <CardForm

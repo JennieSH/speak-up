@@ -1,11 +1,12 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { Icon } from './Icon'
 import { animationEnd } from './motion'
 
 type Close = () => Promise<void>
 type Props = {
   title: string
   onClose: () => void
-  /** 有值時占滿整個畫面，左邊是「取消」，右邊放這個按鈕 */
+  /** 有值時占滿整個畫面，關閉移到左邊，右邊放這個按鈕 */
   action?: ReactNode
   children: (close: Close) => ReactNode
 }
@@ -32,6 +33,12 @@ export function Sheet({ title, onClose, action, children }: Props) {
     onClose()
   }
 
+  const closeButton = (
+    <button type="button" className="round" aria-label={action ? '取消' : '關閉'} onClick={close}>
+      <Icon name="close" />
+    </button>
+  )
+
   return (
     <dialog
       ref={dialog}
@@ -45,18 +52,10 @@ export function Sheet({ title, onClose, action, children }: Props) {
       onClick={(e) => e.target === e.currentTarget && void close()}
     >
       <div className="sheet-body">
-        <header className="bar">
-          {action && (
-            <button type="button" onClick={close}>
-              取消
-            </button>
-          )}
+        <header className={action ? 'sheet-bar with-action' : 'sheet-bar'}>
+          {action && closeButton}
           <h2 id={id}>{title}</h2>
-          {action ?? (
-            <button type="button" onClick={close}>
-              關閉
-            </button>
-          )}
+          {action ?? closeButton}
         </header>
         {children(close)}
       </div>

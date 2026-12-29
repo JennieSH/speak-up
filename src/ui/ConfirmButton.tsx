@@ -21,7 +21,7 @@ export function ConfirmButton({ children, title, detail, action, onConfirm }: Pr
       {open && (
         <Sheet title={title} onClose={() => setOpen(false)}>
           {(close) => (
-            <>
+            <div className="stack">
               <p>{detail}</p>
               <button
                 type="button"
@@ -33,7 +33,7 @@ export function ConfirmButton({ children, title, detail, action, onConfirm }: Pr
               >
                 {action}
               </button>
-            </>
+            </div>
           )}
         </Sheet>
       )}
