@@ -76,6 +76,10 @@ Best when you **already know how to say it in English**.
 
 You can also edit the built-in sentences there to match how you'd say them, and app updates won't overwrite your changes.
 
+### Your own categories
+
+When editing a sentence, open **更多欄位** (More fields) → **分類** (Category), type a name, and tap **加入** (Add). You can then practise just that category under **練習範圍** (Practice topic), and the AI prompt offers it as a choice too. A category disappears once no sentence uses it.
+
 ## Back up your data
 
 > [!WARNING]

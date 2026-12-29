@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { TAGS } from '../content/sentences'
+import { tagName } from '../content/sentences'
 import { rateCard } from '../data/actions'
 import type { Progress, Rating } from '../data/db'
 import type { DeckCard } from '../data/deck'
@@ -57,7 +57,7 @@ export function PracticeCard({ card, progress }: { card: DeckCard; progress?: Pr
   return (
     <article className="practice">
       <div className={saving ? 'flashcard leaving' : 'flashcard'}>
-        <p className="muted">{TAGS[card.tag]}</p>
+        <p className="muted">{tagName(card.tag)}</p>
         <p className="situation">{card.situation}</p>
 
         {hinted && !revealed && (

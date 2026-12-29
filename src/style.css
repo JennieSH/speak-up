@@ -186,6 +186,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 .switch::before { content: ''; display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); transition: translate 0.15s; }
 [aria-checked='true'] > .switch { background: var(--accent); }
 [aria-checked='true'] > .switch::before { translate: 20px; }
+.add-option { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); margin-bottom: var(--s2); }
+
 /* 有標題、說明和按鈕的設定區塊 */
 .block { padding: var(--s4); }
 .block h3 { margin: 0; font-size: 1rem; line-height: 1.5; }

@@ -134,3 +134,13 @@ test('清空後什麼都不剩，備份檔還能還原回來', async () => {
   await restoreBackup(backup)
   expect(await createBackup(1)).toEqual(backup)
 })
+
+test('自訂分類可以備份還原，匯出 Anki 時名稱不會拆成多個標籤', async () => {
+  await createCard({ ...content, tag: 'my:工作 面試' })
+  const backup = await createBackup(1)
+  await restoreBackup(parseBackup(JSON.stringify(backup)))
+  expect(await createBackup(1)).toEqual(backup)
+  expect(toAnkiCsv(mergeDeck([], backup.cards))).toContain('"speak-up::工作_面試"')
+  const bad = { ...backup, cards: [{ ...backup.cards[0], tag: 'my:' }] }
+  expect(() => parseBackup(JSON.stringify(bad))).toThrow('cards')
+})

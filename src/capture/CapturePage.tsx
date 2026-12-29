@@ -2,10 +2,12 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { createCard, type CardContent } from '../data/actions'
 import { db, type Capture } from '../data/db'
+import { tagOptions } from '../data/deck'
 import { CardForm } from '../ui/CardForm'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { Icon } from '../ui/Icon'
 import { showToast } from '../ui/Toast'
+import { useDeck } from '../ui/useDeck'
 import { buildPrompt, parseReply } from './prompt'
 
 export function CapturePage() {
@@ -67,7 +69,8 @@ function CaptureItem({ capture }: { capture: Capture }) {
   const [reply, setReply] = useState('')
   const [draft, setDraft] = useState<CardContent>()
   const [message, setMessage] = useState('')
-  const prompt = buildPrompt(capture)
+  const options = tagOptions(useDeck()?.map((c) => c.tag) ?? [])
+  const prompt = buildPrompt(capture, options)
 
   const copy = async () => {
     try {
@@ -79,7 +82,7 @@ function CaptureItem({ capture }: { capture: Capture }) {
   }
 
   const parse = () => {
-    const { content, missing } = parseReply(reply)
+    const { content, missing } = parseReply(reply, options)
     setDraft(content)
     setMessage(missing.length ? `這些欄位沒有讀到，請手動補：${missing.join('、')}` : '')
   }

@@ -1,4 +1,4 @@
-import { sentences, TAG_OPTIONS, TAGS, type Sentence, type Tag } from '../content/sentences'
+import { isCustomTag, sentences, TAG_OPTIONS, tagName, type Sentence, type Tag } from '../content/sentences'
 import type { StoredCard } from './db'
 
 export type DeckCard = Sentence & { source: 'builtin' | 'edited' | 'mine'; createdAt: number }
@@ -28,15 +28,23 @@ export const TOPICS = TAG_OPTIONS.map(([tag, name]) => ({
 export const activeDeck = (deck: DeckCard[], hiddenTags: Tag[] = []): DeckCard[] =>
   deck.filter((c) => c.source === 'mine' || !hiddenTags.includes(c.tag))
 
+/** 可以選的分類：內建的加上 tags 裡的自訂分類，「其他」排最後 */
+export function tagOptions(tags: Tag[]): (readonly [Tag, string])[] {
+  const custom = [...new Set(tags)].filter(isCustomTag).map((tag) => [tag, tagName(tag)] as const)
+  return [...TAG_OPTIONS.filter(([tag]) => tag !== 'other'), ...custom, ['other', tagName('other')]]
+}
+
 /** 篩選選單只列出真的有句子的分類 */
-export const tagOptionsIn = (deck: DeckCard[] = []) => TAG_OPTIONS.filter(([tag]) => deck.some((c) => c.tag === tag))
+export function tagOptionsIn(deck: DeckCard[] = []) {
+  const used = new Set(deck.map((c) => c.tag))
+  return tagOptions([...used]).filter(([tag]) => used.has(tag))
+}
 
 /** 自己記的依建立時間排最前面，其餘由各情境輪流 */
 export function newCardOrder(deck: DeckCard[]): DeckCard[] {
   const mine = deck.filter((c) => c.source === 'mine').sort((a, b) => a.createdAt - b.createdAt)
-  const byTag = (Object.keys(TAGS) as Tag[]).map((tag) =>
-    deck.filter((c) => c.source !== 'mine' && c.tag === tag),
-  )
+  const others = deck.filter((c) => c.source !== 'mine')
+  const byTag = tagOptionsIn(others).map(([tag]) => others.filter((c) => c.tag === tag))
   const rounds = Math.max(0, ...byTag.map((cards) => cards.length))
   const rotated = Array.from({ length: rounds }, (_, i) => byTag.flatMap((cards) => cards[i] ?? [])).flat()
   return [...mine, ...rotated]

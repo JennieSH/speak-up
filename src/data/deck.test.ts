@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { sentences } from '../content/sentences'
 import { buildQueue, schedule } from '../practice/schedule'
-import { activeDeck, mergeDeck, tagOptionsIn, TOPICS } from './deck'
+import { activeDeck, mergeDeck, newCardOrder, tagOptionsIn, TOPICS } from './deck'
 
 const NOW = new Date('2027-01-13T10:00:00').getTime()
 const DAY = 86_400_000
@@ -27,4 +27,12 @@ test('關掉的主題連到期的複習也不出現，打開後接著複習', ()
     buildQueue({ deck: activeDeck(mergeDeck(sentences, []), hidden), progress, reviews: [], now: NOW }).next
   expect(next([])?.id).toBe(housing.id)
   expect(next(['housing'])?.tag).not.toBe('housing')
+})
+
+test('自訂分類排在「其他」前面，改到自訂分類的內建句子也會排進新卡片', () => {
+  const edited = { ...housing, tag: 'my:面試' as const, createdAt: 1 }
+  const custom = mergeDeck(sentences, [edited, { ...mine, tag: 'other' }])
+  expect(tagOptionsIn(custom).slice(-2)).toEqual([['my:面試', '面試'], ['other', '其他']])
+  expect(newCardOrder(custom)).toHaveLength(custom.length)
+  expect(activeDeck(custom, ['housing']).some((c) => c.id === housing.id)).toBe(true)
 })

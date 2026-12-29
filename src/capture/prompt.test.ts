@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { tagOptions } from '../data/deck'
 import { buildPrompt, parseReply } from './prompt'
 
 const REPLY = `【分類】租屋與寄宿家庭
@@ -56,4 +57,12 @@ test('prompt 帶入內容，沒填的有預設文字', () => {
   const prompt = buildPrompt({ meaning: '想借吹風機', said: '', context: '' })
   expect(prompt).toContain('我想表達：想借吹風機')
   expect(prompt).toContain('（沒說出來）')
+})
+
+test('自訂分類會放進 prompt，名稱互相包含時選最長的', () => {
+  const options = tagOptions(['my:旅遊', 'my:工作面試'])
+  expect(buildPrompt({ meaning: 'x', said: '', context: '' }, options)).toContain('旅遊、工作面試、其他')
+  expect(parseReply('【分類】工作面試', options).content.tag).toBe('my:工作面試')
+  expect(parseReply('【分類】旅遊與交通', options).content.tag).toBe('travel')
+  expect(parseReply('【分類】旅遊', options).content.tag).toBe('my:旅遊')
 })

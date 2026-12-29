@@ -11,10 +11,13 @@ import { useDeck } from './useDeck'
 
 export function SentencesPage({ startAdding }: { startAdding: boolean }) {
   const deck = useDeck()
-  const [tag, setTag] = useState<Tag | ''>('')
+  const [picked, setTag] = useState<Tag | ''>('')
   const [search, setSearch] = useState('')
   const [editing, setEditing] = useState<DeckCard | 'new' | undefined>(startAdding ? 'new' : undefined)
 
+  const options = tagOptionsIn(deck)
+  // 自訂分類的最後一句改到別類後，分類就消失，回到全部
+  const tag = options.some(([key]) => key === picked) ? picked : ''
   const card = editing === 'new' ? undefined : editing
   const query = search.trim().toLowerCase()
   const shown = deck?.filter(
@@ -35,7 +38,7 @@ export function SentencesPage({ startAdding }: { startAdding: boolean }) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <Select label="分類" hideLabel value={tag} options={[['', '全部分類'], ...tagOptionsIn(deck)]} onChange={setTag} />
+        <Select label="分類" hideLabel value={tag} options={[['', '全部分類'], ...options]} onChange={setTag} />
       </div>
       <p className="muted">
         {shown?.length

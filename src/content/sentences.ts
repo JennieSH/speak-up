@@ -12,9 +12,16 @@ export const TAGS = {
   other: '其他',
 } as const
 
-export type Tag = keyof typeof TAGS
+export type BuiltinTag = keyof typeof TAGS
+/** 自訂分類直接把名稱存在句子上，加前綴避免和內建的代號相同 */
+export type Tag = BuiltinTag | `my:${string}`
 
-export const TAG_OPTIONS = Object.entries(TAGS) as [Tag, string][]
+export const TAG_OPTIONS = Object.entries(TAGS) as [BuiltinTag, string][]
+
+const isBuiltinTag = (tag: string): tag is BuiltinTag => Object.hasOwn(TAGS, tag)
+export const isCustomTag = (tag: string): tag is `my:${string}` => /^my:\S/.test(tag)
+export const isTag = (tag: string): tag is Tag => isBuiltinTag(tag) || isCustomTag(tag)
+export const tagName = (tag: Tag): string => (isBuiltinTag(tag) ? TAGS[tag] : tag.slice(3))
 
 export type Sentence = {
   id: string

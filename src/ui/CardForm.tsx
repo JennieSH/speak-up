@@ -1,9 +1,11 @@
 import { useId, useState, type ReactNode } from 'react'
-import { TAG_OPTIONS, type Tag } from '../content/sentences'
+import type { Tag } from '../content/sentences'
 import type { CardContent } from '../data/actions'
+import { tagOptions } from '../data/deck'
 import { Icon } from './Icon'
 import { Select } from './Select'
 import { Sheet } from './Sheet'
+import { useDeck } from './useDeck'
 
 type Props = {
   initial?: CardContent
@@ -21,6 +23,7 @@ const lines = (s: string, separator: RegExp) => s.split(separator).map((x) => x.
 
 export function CardForm({ initial, title, submitLabel, notice, onSubmit, onClose, children }: Props) {
   const id = useId()
+  const deck = useDeck()
   const [tag, setTag] = useState<Tag>(initial?.tag ?? 'other')
   const [situation, setSituation] = useState(initial?.situation ?? '')
   const [answer, setAnswer] = useState(initial?.answer ?? '')
@@ -81,7 +84,13 @@ export function CardForm({ initial, title, submitLabel, notice, onSubmit, onClos
                 <Icon name="down" />
               </summary>
               <div className="stack">
-              <Select label="分類" value={tag} options={TAG_OPTIONS} onChange={setTag} />
+              <Select
+                label="分類"
+                value={tag}
+                options={tagOptions([...(deck ?? []).map((c) => c.tag), tag])}
+                onChange={setTag}
+                create={(name) => `my:${name}`}
+              />
               <label>
                 其他說法（一行一種）
                 <textarea lang="en" rows={2} value={alternatives} onChange={(e) => setAlternatives(e.target.value)} />

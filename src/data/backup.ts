@@ -1,4 +1,4 @@
-import { TAGS, type Tag } from '../content/sentences'
+import { isCustomTag, isTag, tagName, type Tag } from '../content/sentences'
 import { db, getMeta, type Capture, type Progress, type Review, type StoredCard } from './db'
 import type { DeckCard } from './deck'
 
@@ -33,7 +33,7 @@ const text: Check = (v) => typeof v === 'string'
 const number: Check = (v) => typeof v === 'number' && Number.isFinite(v)
 const texts: Check = (v) => Array.isArray(v) && v.every(text)
 
-const tag: Check = (v) => typeof v === 'string' && Object.hasOwn(TAGS, v)
+const tag: Check = (v) => typeof v === 'string' && isTag(v)
 
 const SHAPES: Record<'cards' | 'progress' | 'reviews' | 'captures', Record<string, Check>> = {
   cards: {
@@ -106,12 +106,15 @@ export const restoreBackup = (backup: Backup) =>
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')
 const csvCell = (s: string) => `"${s.replace(/"/g, '""')}"`
 
+/** Anki 用空白分隔標籤、用 :: 分層，自訂分類的名稱要避開 */
+const ankiTag = (t: Tag) => `speak-up::${isCustomTag(t) ? tagName(t).replace(/\s+|::+/g, '_') : t}`
+
 /** Anki 匯入用：正面、背面、標籤 */
 export function toAnkiCsv(deck: DeckCard[]): string {
   const rows = deck.map((c) => [
     escapeHtml(c.situation),
     [`<b>${escapeHtml(c.answer)}</b>`, ...c.alternatives.map(escapeHtml), escapeHtml(c.note)].filter(Boolean).join('<br>'),
-    `speak-up::${c.tag}`,
+    ankiTag(c.tag),
   ])
   return ['#separator:Comma', '#html:true', '#tags column:3', ...rows.map((r) => r.map(csvCell).join(','))].join('\n')
 }
