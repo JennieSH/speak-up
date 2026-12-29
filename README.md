@@ -8,7 +8,7 @@ You understand English, but freeze when it's time to speak? speak-up gives you a
 
 - **Speak first, then check**: each prompt describes a situation, not a sentence to translate word for word.
 - **About 10 minutes a day**: 5 new sentences daily, with automatic reviews for the ones you struggle with.
-- **151 everyday sentences**: focused on life in Canada, with other ways to say them and common mistakes.
+- **151 everyday sentences**: covering common situations when living abroad, with other ways to say them and common mistakes.
 - **Free, no sign-up**: works offline, and your practice history stays on your phone.
 
 | Home | Speak from a situation | Check and rate yourself | Save a phrase |
@@ -49,15 +49,28 @@ To focus on one topic, choose it under **練習範圍** (Practice topic) on the 
 
 ## Add your own sentences
 
-**Couldn't find the words just now?** Go to **記一句** (Save a phrase), write down what you wanted to say, and sort it out later:
+Your own sentences come up before the built-in ones. There are two ways to add them:
 
-1. Open the saved note, tap **複製 prompt** (Copy prompt), and paste it into any AI assistant you use, such as ChatGPT, Claude, or Gemini.
-2. Paste the whole reply back and tap **拆成卡片** (Turn into a card).
-3. Check it and save. Your own cards come up before the built-in ones.
+### Option 1: With an AI assistant
+
+Best when you **don't know how to say it in English**.
+
+1. Go to **記一句** (Save a phrase), write down what you wanted to say, and tap **先記下來** (Save for now).
+2. When you have time, open the saved note, tap **複製 prompt** (Copy prompt), and paste it into any AI assistant you use, such as ChatGPT, Claude, or Gemini.
+3. Paste the whole reply back and tap **拆成卡片** (Turn into a card).
+4. Check it and tap **存成卡片** (Save as a card).
 
 The app never sends anything to an AI by itself. Only what you paste there is shared.
 
-Already know how to say it in English? Go to **句子** (Sentences) and tap **新增** (Add). You can also edit the built-in sentences to match how you'd say them, and app updates won't overwrite your changes.
+### Option 2: By hand
+
+Best when you **already know how to say it in English**.
+
+1. Go to **句子** (Sentences) and tap **新增** (Add).
+2. Fill in the situation in Chinese and the English sentence. The other fields are optional.
+3. Tap **儲存** (Save).
+
+You can also edit the built-in sentences there to match how you'd say them, and app updates won't overwrite your changes.
 
 ## Back up your data
 
