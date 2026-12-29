@@ -19,6 +19,8 @@ export function CardForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
   const [alternatives, setAlternatives] = useState(initial?.alternatives.join('\n') ?? '')
   const [hints, setHints] = useState(initial?.hints.join(', ') ?? '')
   const [note, setNote] = useState(initial?.note ?? '')
+  // 已經有內容就展開，避免看不到需要檢查的欄位
+  const [hasMore] = useState(Boolean(initial?.answer || alternatives || hints || note))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -43,7 +45,6 @@ export function CardForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
 
   return (
     <form onSubmit={submit}>
-      <Select label="分類" value={tag} options={TAG_OPTIONS} onChange={setTag} />
       <label>
         中文情境
         <textarea rows={3} value={situation} onChange={(e) => setSituation(e.target.value)} />
@@ -52,18 +53,22 @@ export function CardForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
         最自然的英文
         <textarea lang="en" rows={3} value={answer} onChange={(e) => setAnswer(e.target.value)} />
       </label>
-      <label>
-        其他說法（一行一種）
-        <textarea lang="en" rows={3} value={alternatives} onChange={(e) => setAlternatives(e.target.value)} />
-      </label>
-      <label>
-        關鍵字提示（用逗號分開）
-        <input lang="en" value={hints} onChange={(e) => setHints(e.target.value)} />
-      </label>
-      <label>
-        語氣或常見錯誤
-        <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
-      </label>
+      <details className="more" open={hasMore}>
+        <summary>更多欄位（選填）</summary>
+        <Select label="分類" value={tag} options={TAG_OPTIONS} onChange={setTag} />
+        <label>
+          其他說法（一行一種）
+          <textarea lang="en" rows={3} value={alternatives} onChange={(e) => setAlternatives(e.target.value)} />
+        </label>
+        <label>
+          關鍵字提示（用逗號分開）
+          <input lang="en" value={hints} onChange={(e) => setHints(e.target.value)} />
+        </label>
+        <label>
+          語氣或常見錯誤
+          <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
+        </label>
+      </details>
       {error && <p role="alert">{error}</p>}
       <div className="row">
         <button className="primary" disabled={saving}>
