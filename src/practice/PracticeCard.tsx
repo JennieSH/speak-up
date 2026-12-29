@@ -102,7 +102,12 @@ export function PracticeCard({ card, progress }: { card: DeckCard; progress?: Pr
             {hinted && <p className="muted">看過提示，最高算「有點卡」。</p>}
             <div className="ratings">
               {RATINGS.map(([rating, name, icon]) => (
-                <button key={rating} disabled={saving || (hinted && rating === 'good')} onClick={() => rate(rating)}>
+                <button
+                  key={rating}
+                  className={rating}
+                  disabled={saving || (hinted && rating === 'good')}
+                  onClick={() => rate(rating)}
+                >
                   <Icon name={icon} />
                   <span>{name}</span>
                   <small>{comesBack(rating)}</small>

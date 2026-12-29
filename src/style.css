@@ -145,8 +145,11 @@ main:has(.practice) { padding-bottom: 0; }
   background: var(--bg);
 }
 .ratings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
-.ratings button { flex-direction: column; min-height: 56px; padding: 0.5rem 0.25rem; line-height: 1.4; }
-.ratings small { color: var(--muted); font-size: 0.8rem; }
+.ratings .again { --tone: light-dark(#a93421, #f08a76); }
+.ratings .hard { --tone: light-dark(#855300, #e3b353); }
+.ratings .good { --tone: light-dark(#2c6a3c, #86c78f); }
+.ratings button { flex-direction: column; border-color: var(--tone); background: color-mix(in srgb, var(--tone) 12%, var(--bg)); color: var(--tone); font-weight: 600; min-height: 56px; padding: 0.5rem 0.25rem; line-height: 1.4; }
+.ratings small { color: var(--text); font-size: 0.8rem; font-weight: 400; }
 
 .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 .filters .field { min-width: 0; margin: 0; }
