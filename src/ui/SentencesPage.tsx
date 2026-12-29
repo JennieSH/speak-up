@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { TAGS, type Tag } from '../content/sentences'
+import { TAG_OPTIONS, type Tag } from '../content/sentences'
 import { createCard, deleteCard, resetCard, saveCard } from '../data/actions'
 import type { DeckCard } from '../data/deck'
 import { CardForm } from './CardForm'
+import { Select } from './Select'
 import { useDeck } from './useDeck'
 
 export function SentencesPage() {
@@ -69,17 +70,7 @@ export function SentencesPage() {
         搜尋
         <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
       </label>
-      <label>
-        分類
-        <select value={tag} onChange={(e) => setTag(e.target.value as Tag | '')}>
-          <option value="">全部</option>
-          {Object.entries(TAGS).map(([key, name]) => (
-            <option key={key} value={key}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <Select label="分類" value={tag} options={[['', '全部'], ...TAG_OPTIONS]} onChange={setTag} />
       <p className="muted">{shown?.length ?? 0} 句，點一下可以編輯</p>
       <ul className="list">
         {shown?.map((c) => (

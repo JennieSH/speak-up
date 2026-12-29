@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { CapturePage } from '../capture/CapturePage'
 import { DeviceCheck } from '../device-check/DeviceCheck'
 import { PracticePage } from '../practice/PracticePage'
+import { Icon } from './Icon'
 import { SentencesPage } from './SentencesPage'
 import { SettingsPage } from './SettingsPage'
 import { useAutoPersistence } from './usePersistentStorage'
@@ -50,6 +51,7 @@ export function App() {
                 scrollTo(0, 0)
               }}
             >
+              <Icon name={key} />
               {PAGES[key]}
             </button>
           ))}

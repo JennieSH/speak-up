@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import { createBackup, parseBackup, restoreBackup, toAnkiCsv, type Backup } from '../data/backup'
 import { getMeta, updateMeta } from '../data/db'
 import { pickVoice, saveVoice, useSpeaker, useVoices } from '../speech/useSpeech'
+import { Select } from './Select'
 import { shareFile } from './share'
 import { SpeechControls } from './SpeechControls'
 import { useDeck } from './useDeck'
@@ -173,21 +174,16 @@ function VoiceSettings() {
   return (
     <section>
       <h2>朗讀語音</h2>
-      <select
-        aria-label="朗讀語音"
+      <Select
+        label="朗讀語音"
+        hideLabel
         value={voice?.voiceURI ?? ''}
-        onChange={(e) => {
-          saveVoice(e.target.value)
-          setSelected(e.target.value)
+        options={voices.length ? voices.map((v) => [v.voiceURI, `${v.name}（${v.lang}）`] as const) : [['', '系統預設']]}
+        onChange={(uri) => {
+          saveVoice(uri)
+          setSelected(uri)
         }}
-      >
-        {voices.length === 0 && <option value="">系統預設</option>}
-        {voices.map((v) => (
-          <option key={v.voiceURI} value={v.voiceURI}>
-            {v.name}（{v.lang}）
-          </option>
-        ))}
-      </select>
+      />
       <SpeechControls speaker={speaker} text="Sorry, I missed that last part. Could you say it again?" />
     </section>
   )

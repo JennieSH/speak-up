@@ -14,6 +14,8 @@ export const TAGS = {
 
 export type Tag = keyof typeof TAGS
 
+export const TAG_OPTIONS = Object.entries(TAGS) as [Tag, string][]
+
 export type Sentence = {
   id: string
   tag: Tag

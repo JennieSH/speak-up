@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { TAGS, type Tag } from '../content/sentences'
+import { TAG_OPTIONS, type Tag } from '../content/sentences'
 import type { CardContent } from '../data/actions'
+import { Select } from './Select'
 
 type Props = {
   initial?: CardContent
@@ -42,16 +43,7 @@ export function CardForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
 
   return (
     <form onSubmit={submit}>
-      <label>
-        分類
-        <select value={tag} onChange={(e) => setTag(e.target.value as Tag)}>
-          {Object.entries(TAGS).map(([key, name]) => (
-            <option key={key} value={key}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <Select label="分類" value={tag} options={TAG_OPTIONS} onChange={setTag} />
       <label>
         中文情境
         <textarea rows={3} value={situation} onChange={(e) => setSituation(e.target.value)} />

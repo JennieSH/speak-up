@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
-import { TAGS, type Tag } from '../content/sentences'
+import { TAG_OPTIONS, type Tag } from '../content/sentences'
 import { addExtraNew } from '../data/actions'
 import { db, getMeta } from '../data/db'
+import { Select } from '../ui/Select'
 import { useDeck } from '../ui/useDeck'
 import { PracticeCard } from './PracticeCard'
 import { buildQueue, daysPracticedThisWeek } from './schedule'
@@ -81,17 +82,12 @@ export function PracticePage({ practising, onPractisingChange, onBackup }: Props
         <p className="muted">本週練了 {daysPracticedThisWeek(reviews, now)} 天，目標 5 天</p>
       </div>
 
-      <label>
-        練習範圍
-        <select value={tag ?? ''} onChange={(e) => setTag((e.target.value || undefined) as Tag | undefined)}>
-          <option value="">全部情境</option>
-          {Object.entries(TAGS).map(([key, name]) => (
-            <option key={key} value={key}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <Select
+        label="練習範圍"
+        value={tag ?? ''}
+        options={[['', '全部情境'], ...TAG_OPTIONS]}
+        onChange={(value) => setTag(value || undefined)}
+      />
 
       {!done && (
         <button
