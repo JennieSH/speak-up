@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { sentences, type Tag } from '../content/sentences'
 import type { Progress, Rating, Review } from '../data/db'
 import { mergeDeck, newCardOrder, type DeckCard } from '../data/deck'
-import { buildQueue, dayStart, daysPracticedThisWeek, schedule } from './schedule'
+import { applyRating, buildQueue, dayStart, daysPracticedThisWeek, daysUntilReview, schedule } from './schedule'
 
 const DAY = 86_400_000
 const at = (text: string) => new Date(text).getTime()
@@ -106,4 +106,19 @@ test('App 更新內建句子：改過的不覆蓋，沒改過的換新', () => {
   const updated = [{ ...a, answer: 'new a' }, { ...b, answer: 'new b' }]
   const merged = mergeDeck(updated, [{ ...a, answer: 'my a', createdAt: 1 }])
   expect(merged.map((c) => [c.answer, c.source])).toEqual([['my a', 'edited'], ['new b', 'builtin']])
+})
+
+test('按鈕上的天數和實際排定的複習日一致，而且越熟隔越久', () => {
+  const hard = daysUntilReview('a', undefined, 'hard', NOW)
+  const good = daysUntilReview('a', undefined, 'good', NOW)
+  expect(hard).toBeGreaterThanOrEqual(1)
+  expect(good).toBeGreaterThan(hard)
+  const { due } = applyRating('a', undefined, 'good', NOW)
+  expect(dayStart(due)).toBe(dayStart(NOW, good))
+})
+
+test('當天重練同一張，不會改變原本排好的複習日', () => {
+  const first = applyRating('a', undefined, 'again', NOW)
+  expect(applyRating('a', first, 'good', NOW + 60_000)).toBe(first)
+  expect(applyRating('a', first, 'good', NOW + DAY)).not.toBe(first)
 })

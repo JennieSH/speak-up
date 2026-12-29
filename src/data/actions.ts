@@ -1,5 +1,5 @@
 import type { Sentence } from '../content/sentences'
-import { dayStart, NEW_PER_DAY, schedule } from '../practice/schedule'
+import { applyRating, dayStart, NEW_PER_DAY } from '../practice/schedule'
 import { db, getMeta, updateMeta, type Rating } from './db'
 
 export type CardContent = Omit<Sentence, 'id'>
@@ -8,9 +8,7 @@ export type CardContent = Omit<Sentence, 'id'>
 export const rateCard = (cardId: string, rating: Rating, now = Date.now()) =>
   db.transaction('rw', db.progress, db.reviews, async () => {
     const progress = await db.progress.get(cardId)
-    if (!progress || progress.lastReview < dayStart(now)) {
-      await db.progress.put(schedule(cardId, progress, rating, now))
-    }
+    await db.progress.put(applyRating(cardId, progress, rating, now))
     await db.reviews.add({ cardId, rating, at: now })
   })
 

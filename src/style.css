@@ -136,7 +136,8 @@ main:has(.practice) { padding-bottom: 0; }
   background: var(--bg);
 }
 .ratings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
-.ratings button { min-height: 56px; padding: 0.25rem; }
+.ratings button { flex-direction: column; min-height: 56px; padding: 0.5rem 0.25rem; line-height: 1.4; }
+.ratings small { color: var(--muted); font-size: 0.8rem; }
 
 .section-title { margin-top: 2.5rem; }
 .item { border-top: 1px solid var(--line); }

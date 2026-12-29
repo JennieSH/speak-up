@@ -49,7 +49,11 @@ export function PracticePage({ practising, onPractisingChange, onBackup }: Props
           </button>
           <span>還有 {queue.remaining} 張</span>
         </header>
-        <PracticeCard key={`${queue.next.id}-${reviews.length}`} card={queue.next} />
+        <PracticeCard
+          key={`${queue.next.id}-${reviews.length}`}
+          card={queue.next}
+          progress={progress.find((p) => p.id === queue.next?.id)}
+        />
       </>
     )
   }

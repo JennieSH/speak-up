@@ -1,13 +1,21 @@
 import { useState } from 'react'
 import { TAGS } from '../content/sentences'
 import { rateCard } from '../data/actions'
-import type { Rating } from '../data/db'
+import type { Progress, Rating } from '../data/db'
 import type { DeckCard } from '../data/deck'
 import { pickVoice, useSpeaker, useVoices } from '../speech/useSpeech'
 import { useRecorder } from '../speech/useRecorder'
+import { Icon } from '../ui/Icon'
 import { SpeechControls } from '../ui/SpeechControls'
+import { daysUntilReview } from './schedule'
 
-export function PracticeCard({ card }: { card: DeckCard }) {
+const RATINGS = [
+  ['again', '說不出來', 'again'],
+  ['hard', '有點卡', 'hard'],
+  ['good', '說得出來', 'check'],
+] as const
+
+export function PracticeCard({ card, progress }: { card: DeckCard; progress?: Progress }) {
   const [hinted, setHinted] = useState(false)
   const [revealed, setRevealed] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -33,6 +41,12 @@ export function PracticeCard({ card }: { card: DeckCard }) {
       setError(`沒有存成功：${e instanceof Error ? e.message : e}`)
       setSaving(false)
     }
+  }
+
+  const comesBack = (rating: Rating) => {
+    if (rating === 'again') return '等一下再來'
+    const days = daysUntilReview(card.id, progress, rating, Date.now())
+    return days === 1 ? '明天' : `${days} 天後`
   }
 
   return (
@@ -87,15 +101,13 @@ export function PracticeCard({ card }: { card: DeckCard }) {
           <>
             {hinted && <p className="muted">看過提示，最高算「有點卡」。</p>}
             <div className="ratings">
-              <button disabled={saving} onClick={() => rate('again')}>
-                說不出來
-              </button>
-              <button disabled={saving} onClick={() => rate('hard')}>
-                有點卡
-              </button>
-              <button disabled={saving || hinted} onClick={() => rate('good')}>
-                說得出來
-              </button>
+              {RATINGS.map(([rating, name, icon]) => (
+                <button key={rating} disabled={saving || (hinted && rating === 'good')} onClick={() => rate(rating)}>
+                  <Icon name={icon} />
+                  <span>{name}</span>
+                  <small>{comesBack(rating)}</small>
+                </button>
+              ))}
             </div>
           </>
         ) : (

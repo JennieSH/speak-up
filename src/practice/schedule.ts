@@ -51,6 +51,14 @@ export function schedule(id: string, previous: Progress | undefined, rating: Rat
   }
 }
 
+/** 同一天再練同一張，不會改變原本排好的複習日 */
+export const applyRating = (id: string, previous: Progress | undefined, rating: Rating, now: number): Progress =>
+  previous && previous.lastReview >= dayStart(now) ? previous : schedule(id, previous, rating, now)
+
+/** 這樣評分的話，幾天後會再出現 */
+export const daysUntilReview = (id: string, previous: Progress | undefined, rating: Rating, now: number): number =>
+  Math.max(1, Math.round((dayStart(applyRating(id, previous, rating, now).due) - dayStart(now)) / 86_400_000))
+
 export type QueueInput = {
   deck: DeckCard[]
   progress: Progress[]
