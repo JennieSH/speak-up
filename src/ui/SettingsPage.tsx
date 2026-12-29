@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import { createBackup, parseBackup, restoreBackup, toAnkiCsv, type Backup } from '../data/backup'
 import { getMeta, updateMeta } from '../data/db'
 import { pickVoice, saveVoice, useSpeaker, useVoices } from '../speech/useSpeech'
+import { FilePicker } from './FilePicker'
 import { Select } from './Select'
 import { shareFile } from './share'
 import { SpeechControls } from './SpeechControls'
@@ -60,22 +61,18 @@ export function SettingsPage() {
         <button className="primary wide" disabled={!current} onClick={backup}>
           備份
         </button>
-        <label>
+        <FilePicker
+          className="wide"
+          onPick={(file) => {
+            setIncoming(undefined)
+            void attempt(async () => {
+              setIncoming(parseBackup(await file.text()))
+              return ''
+            })
+          }}
+        >
           從備份檔還原
-          <input
-            type="file"
-            onChange={(e) => {
-              const file = e.target.files?.[0]
-              e.target.value = ''
-              setIncoming(undefined)
-              if (file)
-                void attempt(async () => {
-                  setIncoming(parseBackup(await file.text()))
-                  return ''
-                })
-            }}
-          />
-        </label>
+        </FilePicker>
         {incoming && current && (
           <div className="notice">
             <p>還原會完全取代目前的資料，無法復原。</p>

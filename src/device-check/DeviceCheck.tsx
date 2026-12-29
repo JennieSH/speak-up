@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useRecorder, type Take } from '../speech/useRecorder'
 import { pickVoice, useSpeaker, useVoices } from '../speech/useSpeech'
+import { FilePicker } from '../ui/FilePicker'
 import { SpeechControls } from '../ui/SpeechControls'
 import { usePersistentStorage } from '../ui/usePersistentStorage'
 import { checkDb } from './checkDb'
@@ -115,7 +116,7 @@ function Storage() {
         <li>按「新增一筆」三次，筆數變成 3。</li>
         <li>按「備份」，把檔案存起來。</li>
         <li>按「清空」，筆數變成 0。</li>
-        <li>從下方選剛才的檔案，筆數回到 3 就成功。</li>
+        <li>按「從備份檔還原」，選剛才的檔案，筆數回到 3 就成功。</li>
       </ol>
       <p>
         目前 <strong>{count ?? '…'}</strong> 筆，持久儲存：{persisted ? '已允許' : '未允許'}
@@ -128,17 +129,7 @@ function Storage() {
         <button onClick={() => run(request, '已申請')}>申請持久儲存</button>
         <button onClick={backup}>備份</button>
       </div>
-      <label>
-        從備份檔還原
-        <input
-          type="file"
-          onChange={(e) => {
-            const file = e.target.files?.[0]
-            e.target.value = ''
-            if (file) void restore(file)
-          }}
-        />
-      </label>
+      <FilePicker onPick={(file) => void restore(file)}>從備份檔還原</FilePicker>
       <p role="status">{status}</p>
     </section>
   )
