@@ -1,9 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef, useState } from 'react'
+import { clearAll, countEdited, resetBuiltin } from '../data/actions'
 import { createBackup, parseBackup, restoreBackup, toAnkiCsv, type Backup } from '../data/backup'
 import { getMeta, updateMeta } from '../data/db'
 import { TOPICS } from '../data/deck'
-import { pickVoice, saveVoice, useSpeaker, useVoices } from '../speech/useSpeech'
+import { forgetVoice, pickVoice, saveVoice, useSpeaker, useVoices } from '../speech/useSpeech'
+import { ConfirmButton } from './ConfirmButton'
 import { FilePicker } from './FilePicker'
 import { Icon } from './Icon'
 import { Select } from './Select'
@@ -20,7 +22,7 @@ const formatTime = (time?: number) =>
 const pad = (n: number) => String(n).padStart(2, '0')
 const fileDate = (d = new Date()) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`
 
-export function SettingsPage() {
+export function SettingsPage({ onCleared }: { onCleared: () => void }) {
   const deck = useDeck()
   const meta = useLiveQuery(getMeta)
   // 先準備好內容，按下按鈕時才能立刻開分享選單
@@ -28,6 +30,7 @@ export function SettingsPage() {
   const [incoming, setIncoming] = useState<Backup>()
   const [message, setMessage] = useState('')
   const storage = usePersistentStorage()
+  const edited = useLiveQuery(countEdited) ?? 0
   const [pickingTopics, setPickingTopics] = useState(false)
   const hiddenTags = meta?.hiddenTags ?? []
 
@@ -182,6 +185,57 @@ export function SettingsPage() {
           <span>匯出 Anki CSV</span>
           <Icon name="next" />
         </button>
+      </div>
+
+      <h2>重設</h2>
+      <div className="group">
+        <ConfirmButton
+          className="cell"
+          disabled={edited === 0}
+          title="重設內建句子？"
+          detail={`你改過的 ${edited} 句會改回原文，無法復原。練習進度和自己新增的句子都會保留。`}
+          action="改回原文"
+          onConfirm={async () => {
+            try {
+              await resetBuiltin()
+              showToast('已改回原文')
+            } catch (e) {
+              showToast(`重設失敗：${e instanceof Error ? e.message : e}`)
+            }
+          }}
+        >
+          <span>重設內建句子</span>
+          <span className="value">{edited ? `改過 ${edited} 句` : '沒有改過'}</span>
+          <Icon name="next" />
+        </ConfirmButton>
+        <ConfirmButton
+          className="cell danger"
+          title="清空全部資料？"
+          detail="自己新增和改過的句子、練習紀錄、待整理的內容和設定都會刪除，無法復原。"
+          action="全部清空"
+          extra={
+            <>
+              <p className="muted">上次備份：{formatTime(meta?.lastBackupAt)}</p>
+              <button type="button" className="wide" disabled={!current} onClick={backup}>
+                先備份
+              </button>
+              {message && <p role="status">{message}</p>}
+            </>
+          }
+          onConfirm={async () => {
+            try {
+              await clearAll()
+              forgetVoice()
+              showToast('已清空')
+              onCleared()
+            } catch (e) {
+              showToast(`清空失敗：${e instanceof Error ? e.message : e}`)
+            }
+          }}
+        >
+          <span>清空全部資料</span>
+          <Icon name="next" />
+        </ConfirmButton>
       </div>
 
       <Version />

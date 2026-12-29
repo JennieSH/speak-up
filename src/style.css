@@ -186,6 +186,9 @@ html:has(.sheet[open]) { overflow: hidden; }
 .switch::before { content: ''; display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); transition: translate 0.15s; }
 [aria-checked='true'] > .switch { background: var(--accent); }
 [aria-checked='true'] > .switch::before { translate: 20px; }
+/* 右側的值再長，標籤也不換行 */
+.cell:has(> .value) > :first-child { flex-shrink: 0; }
+.cell.danger { color: var(--accent); }
 button.cell:active:not(:disabled) { transform: none; opacity: 1; background: var(--line); }
 button.cell:focus-visible { outline-offset: -3px; }
 .item { padding: 0 var(--s4); }

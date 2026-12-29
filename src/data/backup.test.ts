@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, expect, test } from 'vitest'
 import { sentences } from '../content/sentences'
-import { createCard, deleteCard, rateCard, resetCard, saveCard } from './actions'
+import { clearAll, countEdited, createCard, deleteCard, rateCard, resetBuiltin, resetCard, saveCard } from './actions'
 import { createBackup, parseBackup, restoreBackup, toAnkiCsv } from './backup'
 import { db, getMeta, updateMeta } from './db'
 import { mergeDeck } from './deck'
@@ -112,4 +112,25 @@ test('題庫開關跟著備份還原，沒有這個欄位的舊備份檔也能�
   await restoreBackup(parseBackup(JSON.stringify(old)))
   expect((await getMeta()).hiddenTags).toEqual([])
   expect(() => parseBackup(JSON.stringify({ ...backup, hiddenTags: ['nope'] }))).toThrow('hiddenTags')
+})
+
+test('重設內建句子只移除修改，其他資料都不動', async () => {
+  await seed()
+  await updateMeta({ hiddenTags: ['housing'] })
+  const before = await createBackup(1)
+  expect(await countEdited()).toBe(1)
+  await resetBuiltin()
+  expect(await countEdited()).toBe(0)
+  const after = await createBackup(1)
+  expect(after).toEqual({ ...before, cards: before.cards.filter((c) => c.id !== 'repair-001') })
+  expect(after.cards).toHaveLength(1)
+})
+
+test('清空後什麼都不剩，備份檔還能還原回來', async () => {
+  await seed()
+  const backup = await createBackup(1)
+  await clearAll()
+  expect(await Promise.all(db.tables.map((table) => table.count()))).toEqual(db.tables.map(() => 0))
+  await restoreBackup(backup)
+  expect(await createBackup(1)).toEqual(backup)
 })

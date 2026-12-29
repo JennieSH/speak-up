@@ -29,6 +29,8 @@ export const pickVoice = (voices: SpeechSynthesisVoice[], saved = localStorage.g
   voices.find((v) => v.name.includes('Samantha')) ??
   voices[0]
 
+export const forgetVoice = () => localStorage.removeItem(VOICE_KEY)
+
 export const saveVoice = (voiceURI: string) => localStorage.setItem(VOICE_KEY, voiceURI)
 
 export function useSpeaker(voice?: SpeechSynthesisVoice) {

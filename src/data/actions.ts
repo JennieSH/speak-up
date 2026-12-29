@@ -1,3 +1,4 @@
+import { sentences } from '../content/sentences'
 import type { Sentence } from '../content/sentences'
 import { applyRating, dayStart, NEW_PER_DAY } from '../practice/schedule'
 import { db, getMeta, updateMeta, type Rating } from './db'
@@ -40,3 +41,17 @@ export async function addExtraNew(now = Date.now()) {
   const count = extraNew?.dayStart === today ? extraNew.count : 0
   await updateMeta({ extraNew: { dayStart: today, count: count + NEW_PER_DAY } })
 }
+
+const builtinIds = sentences.map((s) => s.id)
+
+/** 有幾句內建句子被改過 */
+export const countEdited = () => db.cards.where('id').anyOf(builtinIds).count()
+
+/** 把改過的內建句子全部改回原文。練習進度、自己新增的句子和題庫開關都不動。 */
+export const resetBuiltin = () => db.cards.where('id').anyOf(builtinIds).delete()
+
+/** 刪掉這支手機上的所有資料，回到第一次使用的狀態。同一個 transaction，不會只清一半。 */
+export const clearAll = () =>
+  db.transaction('rw', db.tables, async () => {
+    await Promise.all(db.tables.map((table) => table.clear()))
+  })

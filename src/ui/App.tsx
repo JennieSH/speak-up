@@ -44,7 +44,14 @@ export function App() {
         )}
         {page === 'capture' && <CapturePage />}
         {page === 'sentences' && <SentencesPage startAdding={adding} />}
-        {page === 'settings' && <SettingsPage />}
+        {page === 'settings' && (
+          <SettingsPage
+            onCleared={() => {
+              setPage('practice')
+              scrollTo(0, 0)
+            }}
+          />
+        )}
       </main>
       <Toaster />
       {!inSession && (
