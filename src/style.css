@@ -194,21 +194,24 @@ main:has(.practice) { padding-bottom: 0; overflow-x: clip; }
 .filters .select span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 ::placeholder { color: var(--muted); opacity: 1; }
 
+.group { margin: 0.5rem 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.cell { display: flex; align-items: center; justify-content: flex-start; gap: 0.5rem; width: 100%; min-height: 52px; padding: 0.5rem 1rem; border: 0; border-radius: 0; text-align: left; }
+.cell > :first-child { margin-right: auto; }
+.cell > .icon { width: 1.1rem; height: 1.1rem; color: var(--muted); }
+.cell .value { min-width: 0; color: var(--muted); font-size: 0.9rem; text-align: right; overflow-wrap: anywhere; }
+.cell .row { margin: 0; }
+.group > * + * { border-top: 1px solid var(--line); }
+button.cell:active:not(:disabled) { transform: none; opacity: 1; background: var(--line); }
+
 .section-title { margin-top: 2.5rem; }
-.item { border-top: 1px solid var(--line); }
+.item { padding: 0 1rem; }
+.item + .item { border-top: 1px solid var(--line); }
 summary { min-height: 44px; padding: 0.6rem 0; cursor: pointer; }
 .list { list-style: none; margin: 0; padding: 0; }
-.list-item {
-  display: block;
-  width: 100%;
-  padding: 0.75rem 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  color: inherit;
-  text-align: left;
-}
+.list-item > span:first-child { min-width: 0; }
 .list-item span { display: block; }
+.list-item .two-lines, .list-item .one-line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.list-item .one-line { -webkit-line-clamp: 1; }
 .list-item .badge { display: inline-block; margin-top: 0.25rem; padding: 0 0.4rem; border: 1px solid var(--line); border-radius: 4px; font-size: 0.8rem; color: var(--muted); }
 .check { display: flex; gap: 0.75rem; align-items: baseline; margin: 0; padding: 0.5rem 0; }
 .version { padding: 0.75rem 0; text-align: center; user-select: none; -webkit-user-select: none; touch-action: manipulation; }

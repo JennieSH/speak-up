@@ -1,6 +1,6 @@
-import { useRef } from 'react'
+import { useRef, type ReactNode } from 'react'
 
-type Props = { children: string; className?: string; onPick: (file: File) => void }
+type Props = { children: ReactNode; className?: string; onPick: (file: File) => void }
 
 /** 用一般按鈕取代瀏覽器原生的選檔元件，原生的文字會跟著系統語言變 */
 export function FilePicker({ children, className, onPick }: Props) {

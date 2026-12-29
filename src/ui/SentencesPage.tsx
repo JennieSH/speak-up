@@ -4,6 +4,7 @@ import { createCard, deleteCard, resetCard, saveCard } from '../data/actions'
 import type { DeckCard } from '../data/deck'
 import { CardForm } from './CardForm'
 import { ConfirmButton } from './ConfirmButton'
+import { Icon } from './Icon'
 import { Select } from './Select'
 import { showToast } from './Toast'
 import { useDeck } from './useDeck'
@@ -84,15 +85,18 @@ export function SentencesPage() {
         <Select label="分類" hideLabel value={tag} options={[['', '全部分類'], ...TAG_OPTIONS]} onChange={setTag} />
       </div>
       <p className="muted">{shown?.length ?? 0} 句，點一下可以編輯</p>
-      <ul className="list">
+      <ul className="group list">
         {shown?.map((c) => (
           <li key={c.id}>
-            <button className="list-item" onClick={() => setEditing(c)}>
-              <span>{c.situation}</span>
-              <span lang="en" className="muted">
+            <button className="cell list-item" onClick={() => setEditing(c)}>
+              <span>
+              <span className="two-lines">{c.situation}</span>
+              <span lang="en" className="muted one-line">
                 {c.answer}
               </span>
               {c.source !== 'builtin' && <span className="badge">{c.source === 'mine' ? '我的' : '改過'}</span>}
+              </span>
+              <Icon name="next" />
             </button>
           </li>
         ))}

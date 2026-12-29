@@ -51,7 +51,13 @@ export function CapturePage() {
 
       <h2 className="section-title">待整理（{captures?.length ?? 0}）</h2>
       {captures?.length === 0 && <p className="muted">記下的句子會出現在這裡，有空再問 AI、存成卡片。</p>}
-      {captures?.map((c) => <CaptureItem key={c.id} capture={c} />)}
+      {!!captures?.length && (
+        <div className="group">
+          {captures.map((c) => (
+            <CaptureItem key={c.id} capture={c} />
+          ))}
+        </div>
+      )}
     </>
   )
 }

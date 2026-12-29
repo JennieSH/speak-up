@@ -4,6 +4,7 @@ import { createBackup, parseBackup, restoreBackup, toAnkiCsv, type Backup } from
 import { getMeta, updateMeta } from '../data/db'
 import { pickVoice, saveVoice, useSpeaker, useVoices } from '../speech/useSpeech'
 import { FilePicker } from './FilePicker'
+import { Icon } from './Icon'
 import { Select } from './Select'
 import { shareFile } from './share'
 import { SpeechControls } from './SpeechControls'
@@ -52,17 +53,15 @@ export function SettingsPage() {
   return (
     <>
       <h1>設定</h1>
-      <section>
-        <h2>備份</h2>
-        <p>
-          資料只存在這支手機。<strong>從主畫面移除 App 或換手機，資料就會消失</strong>，只能靠備份還原。
-        </p>
-        <p className="muted">上次備份：{formatTime(meta?.lastBackupAt)}</p>
-        <button className="primary wide" disabled={!current} onClick={backup}>
-          備份
+      <h2>備份</h2>
+      <div className="group">
+        <button className="cell" disabled={!current} onClick={backup}>
+          <span>備份</span>
+          <span className="value">上次：{formatTime(meta?.lastBackupAt)}</span>
+          <Icon name="next" />
         </button>
         <FilePicker
-          className="wide"
+          className="cell"
           onPick={(file) => {
             setIncoming(undefined)
             void attempt(async () => {
@@ -71,8 +70,23 @@ export function SettingsPage() {
             })
           }}
         >
-          從備份檔還原
+          <span>從備份檔還原</span>
+          <Icon name="next" />
         </FilePicker>
+        {storage.persisted ? (
+          <div className="cell">
+            <span>持久儲存</span>
+            <span className="value">已允許</span>
+          </div>
+        ) : (
+          <button className="cell" onClick={storage.request}>
+            <span>申請持久儲存</span>
+            <span className="value">未允許</span>
+            <Icon name="next" />
+          </button>
+        )}
+      </div>
+      <p role="status">{message}</p>
         {incoming && current && (
           <div className="notice">
             <p>還原會完全取代目前的資料，無法復原。</p>
@@ -124,19 +138,20 @@ export function SettingsPage() {
             </div>
           </div>
         )}
-        <p role="status">{message}</p>
-        <p className="muted">持久儲存：{storage.persisted ? '已允許，系統不會自動清掉資料' : '未允許，手機空間不足時資料可能被清掉'}</p>
-        {storage.persisted === false && <button onClick={storage.request}>申請持久儲存</button>}
-      </section>
+      <p className="muted">
+        資料只存在這支手機。<strong>從主畫面移除 App 或換手機，資料就會消失</strong>，只能靠備份還原。
+        {!storage.persisted && '沒有允許持久儲存時，手機空間不足也可能清掉資料。'}
+      </p>
 
       <VoiceSettings />
 
-      <section>
-        <h2>其他</h2>
-        <button disabled={!deck} onClick={exportCsv}>
-          匯出 Anki CSV
+      <h2>其他</h2>
+      <div className="group">
+        <button className="cell" disabled={!deck} onClick={exportCsv}>
+          <span>匯出 Anki CSV</span>
+          <Icon name="next" />
         </button>
-      </section>
+      </div>
 
       <Version />
     </>
@@ -169,11 +184,12 @@ function VoiceSettings() {
   const speaker = useSpeaker(voice)
 
   return (
-    <section>
-      <h2>朗讀語音</h2>
+    <>
+      <h2>朗讀</h2>
+      <div className="group">
       <Select
         label="朗讀語音"
-        hideLabel
+        cell
         value={voice?.voiceURI ?? ''}
         options={voices.length ? voices.map((v) => [v.voiceURI, `${v.name}（${v.lang}）`] as const) : [['', '系統預設']]}
         onChange={(uri) => {
@@ -181,7 +197,11 @@ function VoiceSettings() {
           setSelected(uri)
         }}
       />
-      <SpeechControls speaker={speaker} text="Sorry, I missed that last part. Could you say it again?" />
-    </section>
+      <div className="cell">
+        <span>試聽</span>
+        <SpeechControls speaker={speaker} text="Sorry, I missed that last part. Could you say it again?" />
+      </div>
+      </div>
+    </>
   )
 }
