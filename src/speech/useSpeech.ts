@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPlayer, type PlayerState, type SpeakOptions } from './player'
+import { usableVoices } from './voices'
 
 const VOICE_KEY = 'speak-up-voice'
 const supported = 'speechSynthesis' in window
@@ -8,7 +9,7 @@ export function useVoices() {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
   useEffect(() => {
     if (!supported) return
-    const load = () => setVoices(speechSynthesis.getVoices().filter((v) => /^en[-_](CA|US)/i.test(v.lang)))
+    const load = () => setVoices(usableVoices(speechSynthesis.getVoices(), localStorage.getItem(VOICE_KEY)))
     load()
     // 有些瀏覽器的語音清單會晚一點才載入
     speechSynthesis.addEventListener?.('voiceschanged', load)
