@@ -36,10 +36,17 @@ export function PracticePage({ practising, onPractisingChange, onBackup }: Props
     return () => document.removeEventListener('visibilitychange', refresh)
   }, [])
 
-  if (!deck || !data) return null
+  const queue = deck && data && buildQueue({ ...data, deck, now, tag, extraNew: data.meta.extraNew })
+
+  // 練完最後一張就結束練習，導覽列才會回來
+  const finished = practising && queue && !queue.next
+  useEffect(() => {
+    if (finished) onPractisingChange(false)
+  }, [finished, onPractisingChange])
+
+  if (!data || !queue) return null
 
   const { progress, reviews, cards, meta } = data
-  const queue = buildQueue({ deck, progress, reviews, now, tag, extraNew: meta.extraNew })
 
   if (practising && queue.next) {
     return (
