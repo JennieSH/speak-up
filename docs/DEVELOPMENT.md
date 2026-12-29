@@ -1,6 +1,6 @@
 # 開發說明
 
-給要修改或維護這個 App 的人看。使用方式見 [README](../README.md)。
+給要修改或維護這個 App 的人看。使用方式見 [README](../README.zh-TW.md)。
 
 使用 Vite、React、TypeScript，排程用 `ts-fsrs`，資料存在瀏覽器的 IndexedDB（Dexie）。沒有後端。
 
@@ -29,7 +29,7 @@ npm run preview    # 在本機看打包後的結果，離線功能要用這個�
 
 ## 練習規則
 
-自評標準和使用方式見 [README](../README.md)，這裡只記程式的行為：
+自評標準和使用方式見 [README](../README.zh-TW.md)，這裡只記程式的行為：
 
 - 每天 5 句新的、最多 30 張複習，凌晨 4 點換日。複習達到上限那天不出新句子。
 - 複習間隔由 FSRS 計算，最長 30 天。
