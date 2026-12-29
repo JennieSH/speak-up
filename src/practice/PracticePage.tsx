@@ -126,7 +126,7 @@ export function PracticePage({ practising, onPractisingChange, onOpenSettings, o
       )}
       {needsBackup && (
         <p className="notice">
-          <span>超過 30 天沒備份了。</span>
+          <span>30 天沒備份了</span>
           <button onClick={onOpenSettings}>去備份</button>
           <button
             className="dismiss"
