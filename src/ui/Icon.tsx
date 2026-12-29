@@ -16,7 +16,7 @@ const PATHS = {
   pause: <path d="M8.5 6v12M15.5 6v12" />,
   stop: <rect className="solid" x="7" y="7" width="10" height="10" rx="1.5" />,
   speak: <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5ZM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />,
-  slow: <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5ZM15.5 9a4 4 0 0 1 0 6" />,
+  slow: <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM12 8v4.5l3 1.5" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   down: <path d="m6 9 6 6 6-6" />,
   next: <path d="m9 6 6 6-6 6" />,

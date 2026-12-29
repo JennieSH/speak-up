@@ -27,7 +27,7 @@ export function CardForm({ initial, title, submitLabel, notice, onSubmit, onClos
   const [hints, setHints] = useState(initial?.hints.join(', ') ?? '')
   const [note, setNote] = useState(initial?.note ?? '')
   // 已經有內容就展開，避免看不到需要檢查的欄位
-  const [hasMore] = useState(Boolean(initial?.answer || alternatives || hints || note))
+  const [hasMore] = useState(Boolean(notice || initial?.answer || alternatives || hints || note))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 

@@ -39,6 +39,7 @@ export function PracticeCard({ card, progress }: { card: DeckCard; progress?: Pr
     setSaving(true)
     speaker.stop()
     await animationEnd(200)
+    scrollTo(0, 0)
     try {
       await rateCard(card.id, rating)
     } catch (e) {

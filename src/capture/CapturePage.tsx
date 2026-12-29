@@ -123,7 +123,7 @@ function CaptureItem({ capture }: { capture: Capture }) {
       {draft && (
         <CardForm
           initial={draft}
-          title="存成卡片"
+          title="整理成卡片"
           submitLabel="存成卡片"
           notice={message}
           onSubmit={async (content) => {
