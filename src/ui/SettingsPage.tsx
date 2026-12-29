@@ -1,8 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef, useState } from 'react'
-import { clearAll, countEdited, resetBuiltin } from '../data/actions'
+import { clearAll, countEdited, restoreBuiltin } from '../data/actions'
 import { createBackup, parseBackup, restoreBackup, toAnkiCsv, type Backup } from '../data/backup'
 import { getMeta, updateMeta } from '../data/db'
+import { sentences } from '../content/sentences'
 import { TOPICS } from '../data/deck'
 import { forgetVoice, pickVoice, saveVoice, useSpeaker, useVoices } from '../speech/useSpeech'
 import { ConfirmButton } from './ConfirmButton'
@@ -190,21 +191,20 @@ export function SettingsPage({ onCleared }: { onCleared: () => void }) {
       <div className="group">
         <ConfirmButton
           className="cell"
-          disabled={edited === 0}
-          title="重設內建句子？"
-          detail={`你改過的 ${edited} 句會改回原文，無法復原。練習進度和自己新增的句子都會保留。`}
-          action="改回原文"
+          title="恢復內建句子？"
+          detail={`所有主題都會打開，內建的 ${sentences.length} 句全部回來。${edited ? `你改過的 ${edited} 句會改回原文，無法復原。` : ''}練習進度和自己新增的句子都會保留。`}
+          action={`恢復 ${sentences.length} 句`}
           onConfirm={async () => {
             try {
-              await resetBuiltin()
-              showToast('已改回原文')
+              await restoreBuiltin()
+              showToast(`已恢復內建 ${sentences.length} 句`)
             } catch (e) {
-              showToast(`重設失敗：${e instanceof Error ? e.message : e}`)
+              showToast(`恢復失敗：${e instanceof Error ? e.message : e}`)
             }
           }}
         >
-          <span>重設內建句子</span>
-          <span className="value">{edited ? `改過 ${edited} 句` : '沒有改過'}</span>
+          <span>恢復內建句子</span>
+          <span className="value">{edited ? `改過 ${edited} 句` : ''}</span>
           <Icon name="next" />
         </ConfirmButton>
         <ConfirmButton

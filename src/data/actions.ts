@@ -47,8 +47,12 @@ const builtinIds = sentences.map((s) => s.id)
 /** 有幾句內建句子被改過 */
 export const countEdited = () => db.cards.where('id').anyOf(builtinIds).count()
 
-/** 把改過的內建句子全部改回原文。練習進度、自己新增的句子和題庫開關都不動。 */
-export const resetBuiltin = () => db.cards.where('id').anyOf(builtinIds).delete()
+/** 讓內建句子全部回來：打開所有主題，改過的改回原文。練習進度和自己新增的句子都不動。 */
+export const restoreBuiltin = () =>
+  db.transaction('rw', db.cards, db.meta, async () => {
+    await db.cards.where('id').anyOf(builtinIds).delete()
+    await updateMeta({ hiddenTags: [] })
+  })
 
 /** 刪掉這支手機上的所有資料，回到第一次使用的狀態。同一個 transaction，不會只清一半。 */
 export const clearAll = () =>

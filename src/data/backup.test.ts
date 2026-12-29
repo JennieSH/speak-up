@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, expect, test } from 'vitest'
 import { sentences } from '../content/sentences'
-import { clearAll, countEdited, createCard, deleteCard, rateCard, resetBuiltin, resetCard, saveCard } from './actions'
+import { clearAll, countEdited, createCard, deleteCard, rateCard, restoreBuiltin, resetCard, saveCard } from './actions'
 import { createBackup, parseBackup, restoreBackup, toAnkiCsv } from './backup'
 import { db, getMeta, updateMeta } from './db'
 import { mergeDeck } from './deck'
@@ -114,15 +114,15 @@ test('題庫開關跟著備份還原，沒有這個欄位的舊備份檔也能�
   expect(() => parseBackup(JSON.stringify({ ...backup, hiddenTags: ['nope'] }))).toThrow('hiddenTags')
 })
 
-test('重設內建句子只移除修改，其他資料都不動', async () => {
+test('恢復內建句子會打開所有主題、移除修改，其他資料都不動', async () => {
   await seed()
   await updateMeta({ hiddenTags: ['housing'] })
   const before = await createBackup(1)
   expect(await countEdited()).toBe(1)
-  await resetBuiltin()
+  await restoreBuiltin()
   expect(await countEdited()).toBe(0)
   const after = await createBackup(1)
-  expect(after).toEqual({ ...before, cards: before.cards.filter((c) => c.id !== 'repair-001') })
+  expect(after).toEqual({ ...before, hiddenTags: [], cards: before.cards.filter((c) => c.id !== 'repair-001') })
   expect(after.cards).toHaveLength(1)
 })
 

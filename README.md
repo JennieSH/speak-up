@@ -83,7 +83,7 @@ You can also edit the built-in sentences there to match how you'd say them, and 
 
 - **Back up**: go to **設定** (Settings) → **立即備份** (Back up now) → **Save to Files**. iCloud Drive is a good place for it. The home screen reminds you after 7 days without a backup.
 - **Restore**: go to **設定** (Settings) → **從備份檔還原** (Restore from a backup). This **replaces everything on your phone** rather than merging, so pick your latest backup.
-- **Reset built-in sentences**: **設定** (Settings) → **重設內建句子** changes the built-in sentences you edited back to the original text. Your progress and your own sentences are kept.
+- **Restore built-in sentences**: **設定** (Settings) → **恢復內建句子** turns every topic back on and changes the built-in sentences you edited back to the original text. Your progress and your own sentences are kept.
 - **Clear everything**: **設定** (Settings) → **清空全部資料** deletes your sentences, practice history, and settings, as if you had just installed the app. Only a backup file can bring them back, so back up first.
 
 ## FAQ
