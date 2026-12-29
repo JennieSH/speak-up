@@ -86,8 +86,11 @@ textarea { resize: vertical; }
 .sheet::backdrop { background: rgb(0 0 0 / 0.45); animation: fade-in 0.2s; }
 .sheet.closing::backdrop { opacity: 0; transition: opacity 0.18s; }
 .sheet-body { padding: 0 1rem calc(1rem + env(safe-area-inset-bottom)); }
-.sheet .bar { position: sticky; top: 0; padding: 0.5rem 0; background: var(--surface); }
+.sheet .bar { position: sticky; top: 0; z-index: 1; gap: 0.5rem; padding: 0.5rem 0; background: var(--surface); }
 .sheet h2 { margin: 0; }
+.sheet.full { height: calc(100dvh - env(safe-area-inset-top) - 0.75rem); max-height: none; background: var(--bg); }
+.full .bar { background: var(--bg); }
+.full .bar h2 { flex: 1; text-align: center; }
 .options { list-style: none; margin: 0; padding: 0; }
 .options button { justify-content: space-between; gap: 0.75rem; width: 100%; min-height: 48px; padding: 0.25rem 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; color: inherit; text-align: left; }
 .options button:focus-visible { outline-offset: -3px; }

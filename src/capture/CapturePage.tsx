@@ -94,45 +94,47 @@ function CaptureItem({ capture }: { capture: Capture }) {
       {capture.said && <p className="muted">當時說：{capture.said}</p>}
       {capture.context && <p className="muted">情境：{capture.context}</p>}
       {message && <p role="status">{message}</p>}
-      {draft ? (
+      <button onClick={copy}>複製 prompt</button>
+      <details>
+        <summary>看 prompt</summary>
+        <pre>{prompt}</pre>
+      </details>
+      <label>
+        AI 的回覆
+        <textarea rows={4} value={reply} onChange={(e) => setReply(e.target.value)} />
+      </label>
+      <div className="row">
+        <button className="primary" disabled={!reply.trim()} onClick={parse}>
+          拆成卡片
+        </button>
+        <button onClick={fillByHand}>自己填</button>
+        <ConfirmButton
+          title="刪除這筆？"
+          detail="刪除後無法復原。"
+          action="刪除"
+          onConfirm={async () => {
+            await db.captures.delete(capture.id)
+            showToast('已刪除')
+          }}
+        >
+          刪除
+        </ConfirmButton>
+      </div>
+      {draft && (
         <CardForm
           initial={draft}
+          title="存成卡片"
           submitLabel="存成卡片"
+          notice={message}
           onSubmit={async (content) => {
             await createCard(content, capture.id)
             showToast('已存成卡片')
           }}
-          onCancel={() => setDraft(undefined)}
+          onClose={() => {
+            setDraft(undefined)
+            setMessage('')
+          }}
         />
-      ) : (
-        <>
-          <button onClick={copy}>複製 prompt</button>
-          <details>
-            <summary>看 prompt</summary>
-            <pre>{prompt}</pre>
-          </details>
-          <label>
-            AI 的回覆
-            <textarea rows={4} value={reply} onChange={(e) => setReply(e.target.value)} />
-          </label>
-          <div className="row">
-            <button className="primary" disabled={!reply.trim()} onClick={parse}>
-              拆成卡片
-            </button>
-            <button onClick={fillByHand}>自己填</button>
-            <ConfirmButton
-              title="刪除這筆？"
-              detail="刪除後無法復原。"
-              action="刪除"
-              onConfirm={async () => {
-                await db.captures.delete(capture.id)
-                showToast('已刪除')
-              }}
-            >
-              刪除
-            </ConfirmButton>
-          </div>
-        </>
       )}
     </details>
   )

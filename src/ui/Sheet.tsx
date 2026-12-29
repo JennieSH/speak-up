@@ -5,11 +5,13 @@ type Close = () => Promise<void>
 type Props = {
   title: string
   onClose: () => void
+  /** 有值時占滿整個畫面，左邊是「取消」，右邊放這個按鈕 */
+  action?: ReactNode
   children: (close: Close) => ReactNode
 }
 
 /** 從畫面底部滑出的面板。要顯示時才放進畫面，收起動畫播完會呼叫 onClose。 */
-export function Sheet({ title, onClose, children }: Props) {
+export function Sheet({ title, onClose, action, children }: Props) {
   const id = useId()
   const dialog = useRef<HTMLDialogElement>(null)
 
@@ -33,7 +35,7 @@ export function Sheet({ title, onClose, children }: Props) {
   return (
     <dialog
       ref={dialog}
-      className="sheet"
+      className={action ? 'sheet full' : 'sheet'}
       aria-labelledby={id}
       onCancel={(e) => {
         e.preventDefault()
@@ -44,10 +46,17 @@ export function Sheet({ title, onClose, children }: Props) {
     >
       <div className="sheet-body">
         <header className="bar">
+          {action && (
+            <button type="button" onClick={close}>
+              取消
+            </button>
+          )}
           <h2 id={id}>{title}</h2>
-          <button type="button" onClick={close}>
-            關閉
-          </button>
+          {action ?? (
+            <button type="button" onClick={close}>
+              關閉
+            </button>
+          )}
         </header>
         {children(close)}
       </div>
