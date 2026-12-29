@@ -46,7 +46,7 @@ export function Select<T extends string>({ label, hideLabel, value, options, onC
         <div className="sheet-body">
           <header className="bar">
             <h2 id={`${id}-title`}>{label}</h2>
-            <button type="button" className="quiet" onClick={() => dialog.current?.close()}>
+            <button type="button" onClick={() => dialog.current?.close()}>
               關閉
             </button>
           </header>

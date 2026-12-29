@@ -108,10 +108,7 @@ function CaptureItem({ capture }: { capture: Capture }) {
               拆成卡片
             </button>
             <button onClick={fillByHand}>自己填</button>
-            <button
-              className="quiet"
-              onClick={() => confirm('刪除這筆？刪除後無法復原。') && db.captures.delete(capture.id)}
-            >
+            <button onClick={() => confirm('刪除這筆？刪除後無法復原。') && db.captures.delete(capture.id)}>
               刪除
             </button>
           </div>

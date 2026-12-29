@@ -52,7 +52,7 @@ export function PracticePage({ practising, onPractisingChange, onBackup }: Props
     return (
       <>
         <header className="bar">
-          <button className="quiet" onClick={() => onPractisingChange(false)}>
+          <button onClick={() => onPractisingChange(false)}>
             結束
           </button>
           <span>還有 {queue.remaining} 張</span>

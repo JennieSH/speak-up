@@ -29,7 +29,6 @@ export function SentencesPage() {
         />
         {card?.source === 'mine' && (
           <button
-            className="quiet"
             onClick={async () => {
               if (!confirm('刪除這句和它的練習進度？刪除後無法復原。')) return
               await deleteCard(card.id)
@@ -41,7 +40,6 @@ export function SentencesPage() {
         )}
         {card?.source === 'edited' && (
           <button
-            className="quiet"
             onClick={async () => {
               if (!confirm('放棄你的修改，改回內建內容？練習進度會保留。')) return
               await resetCard(card.id)
