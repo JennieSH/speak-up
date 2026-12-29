@@ -8,6 +8,7 @@ import { Icon } from './Icon'
 import { Select } from './Select'
 import { shareFile } from './share'
 import { SpeechControls } from './SpeechControls'
+import { showToast } from './Toast'
 import { useDeck } from './useDeck'
 import { usePersistentStorage } from './usePersistentStorage'
 
@@ -25,9 +26,11 @@ export function SettingsPage() {
   const [message, setMessage] = useState('')
   const storage = usePersistentStorage()
 
-  const attempt = async (action: () => Promise<string>) => {
+  /** 回傳的文字會留在備份區塊，只用在需要使用者照著做的事；其他結果用 showToast */
+  const attempt = async (action: () => Promise<string | void>) => {
+    setMessage('')
     try {
-      setMessage(await action())
+      setMessage((await action()) ?? '')
     } catch (e) {
       setMessage(`失敗：${e instanceof Error ? e.message : e}`)
     }
@@ -39,16 +42,19 @@ export function SettingsPage() {
       const text = JSON.stringify({ ...current, exportedAt })
       // 分享選單不一定接受 .json，所以用 .txt
       const file = new File([text], `speak-up-backup-${fileDate()}.txt`, { type: 'text/plain' })
-      if (!(await shareFile(file))) return '已取消，沒有備份。'
+      if (!(await shareFile(file))) return showToast('已取消，沒有備份')
       await updateMeta({ lastBackupAt: exportedAt })
       return '已送出。請到「檔案」確認有存到。'
     })
 
-  const exportCsv = () =>
-    attempt(async () => {
+  const exportCsv = async () => {
+    try {
       const file = new File([toAnkiCsv(deck ?? [])], `speak-up-anki-${fileDate()}.csv`, { type: 'text/csv' })
-      return (await shareFile(file)) ? '已匯出。' : '已取消。'
-    })
+      showToast((await shareFile(file)) ? '已匯出' : '已取消匯出')
+    } catch (e) {
+      showToast(`匯出失敗：${e instanceof Error ? e.message : e}`)
+    }
+  }
 
   return (
     <>
@@ -66,7 +72,6 @@ export function SettingsPage() {
             setIncoming(undefined)
             void attempt(async () => {
               setIncoming(parseBackup(await file.text()))
-              return ''
             })
           }}
         >
@@ -128,7 +133,7 @@ export function SettingsPage() {
                   attempt(async () => {
                     await restoreBackup(incoming)
                     setIncoming(undefined)
-                    return '已還原。'
+                    showToast('已還原')
                   })
                 }
               >

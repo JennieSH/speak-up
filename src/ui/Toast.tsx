@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react'
 const EVENT = 'speak-up:toast'
 const VISIBLE_MS = 2200
 
-export const showToast = (message: string) => dispatchEvent(new CustomEvent(EVENT, { detail: message }))
+export const showToast = (message: string): void => {
+  dispatchEvent(new CustomEvent(EVENT, { detail: message }))
+}
 
 /** 畫面下方短暫出現的訊息，整個 App 只放一個 */
 export function Toaster() {
