@@ -22,10 +22,8 @@ export function Select<T extends string>({ label, hideLabel, cell, value, option
   const [newName, setNewName] = useState('')
 
   const add = (close: () => Promise<void>) => {
-    const name = newName.trim().replace(/\s+/g, ' ')
-    if (!name || !create) return
-    // 同名的直接選現有的
-    onChange(options.find(([, existing]) => existing === name)?.[0] ?? create(name))
+    if (!newName.trim() || !create) return
+    onChange(create(newName))
     setNewName('')
     void close()
   }

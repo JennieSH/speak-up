@@ -7,7 +7,7 @@ import { CardForm } from '../ui/CardForm'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { Icon } from '../ui/Icon'
 import { showToast } from '../ui/Toast'
-import { useDeck } from '../ui/useDeck'
+import { useCustomTopics } from '../ui/useDeck'
 import { buildPrompt, parseReply } from './prompt'
 
 export function CapturePage() {
@@ -69,7 +69,7 @@ function CaptureItem({ capture }: { capture: Capture }) {
   const [reply, setReply] = useState('')
   const [draft, setDraft] = useState<CardContent>()
   const [message, setMessage] = useState('')
-  const options = tagOptions(useDeck()?.map((c) => c.tag) ?? [])
+  const options = tagOptions(useCustomTopics().map((c) => c.tag))
   const prompt = buildPrompt(capture, options)
 
   const copy = async () => {

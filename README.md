@@ -47,7 +47,7 @@ The built-in sentences cover six topics:
 - Travel and getting around
 - Restaurants and ordering
 
-When you first open the app, pick the topics you want, or practise only your own sentences. You can change this any time under **設定** (Settings) → **題庫** (Sentence library) → **內建主題** (Built-in topics). Your progress is kept when you turn a topic off.
+When you first open the app, pick the topics you want, or practise only your own sentences. You can change this any time under **設定** (Settings) → **題庫** (Sentence library) → **分類** (Categories). Your progress is kept when you turn a topic off.
 
 To focus on one topic for the day, choose it under **練習範圍** (Practice topic) on the home screen.
 
@@ -80,6 +80,8 @@ You can also edit the built-in sentences there to match how you'd say them, and 
 
 When editing a sentence, open **更多欄位** (More fields) → **分類** (Category), type a name, and tap **加入** (Add). You can then practise just that category under **練習範圍** (Practice topic), and the AI prompt offers it as a choice too. A category disappears once no sentence uses it.
 
+Under **設定** (Settings) → **題庫** (Sentence library) → **分類** (Categories), you can turn your own categories on or off, and tap the pencil icon to rename or delete one. Deleting a category moves its sentences to **其他** (Other) and keeps your progress.
+
 ## Back up your data
 
 > [!WARNING]
@@ -87,7 +89,7 @@ When editing a sentence, open **更多欄位** (More fields) → **分類** (Cat
 
 - **Back up**: go to **設定** (Settings) → **立即備份** (Back up now) → **Save to Files**. iCloud Drive is a good place for it. The home screen reminds you after 7 days without a backup.
 - **Restore**: go to **設定** (Settings) → **從備份檔還原** (Restore from a backup). This **replaces everything on your phone** rather than merging, so pick your latest backup.
-- **Restore built-in sentences**: **設定** (Settings) → **恢復內建句子** turns every topic back on and changes the built-in sentences you edited back to the original text. Your progress and your own sentences are kept.
+- **Restore built-in sentences**: **設定** (Settings) → **恢復內建句子** turns every built-in topic back on and changes the built-in sentences you edited back to the original text. Your progress and your own sentences are kept.
 - **Clear everything**: **設定** (Settings) → **清空全部資料** deletes your sentences, practice history, and settings, as if you had just installed the app. Only a backup file can bring them back, so back up first.
 
 ## FAQ

@@ -45,7 +45,7 @@ export function SentencesPage({ startAdding }: { startAdding: boolean }) {
           ? `${shown.length} 句，點一下可以編輯`
           : deck?.length
             ? '沒有符合的句子'
-            : deck && '還沒有句子，按「新增」加入第一句'}
+            : deck && '目前沒有句子，可以按「新增」，或到設定打開分類'}
       </p>
       <ul className="group list" hidden={!shown?.length}>
         {shown?.map((c) => (

@@ -101,15 +101,15 @@ export function PracticePage({ practising, onPractisingChange, onOpenSettings, o
       <div className="home">
         <h1>開口說</h1>
         <div className="today">
-          <p className="done-title">還沒有句子</p>
-          <p className="muted">加入自己的句子，或打開內建的題庫，就能開始練習。</p>
+          <p className="done-title">{cards.length ? '分類都關掉了' : '還沒有句子'}</p>
+          <p className="muted">新增句子，或到設定打開分類，就能開始練習。</p>
         </div>
         <div className="home-actions">
           <button className="primary wide" onClick={onAddSentence}>
-            新增第一句
+            新增句子
           </button>
           <button className="wide" onClick={onOpenSettings}>
-            到設定打開題庫
+            到設定打開分類
           </button>
         </div>
       </div>

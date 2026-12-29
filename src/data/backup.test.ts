@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, expect, test } from 'vitest'
 import { sentences } from '../content/sentences'
-import { clearAll, countEdited, createCard, deleteCard, rateCard, restoreBuiltin, resetCard, saveCard } from './actions'
+import { clearAll, countEdited, createCard, deleteCard, moveTag, rateCard, restoreBuiltin, resetCard, saveCard } from './actions'
 import { createBackup, parseBackup, restoreBackup, toAnkiCsv } from './backup'
 import { db, getMeta, updateMeta } from './db'
 import { mergeDeck } from './deck'
@@ -143,4 +143,34 @@ test('自訂分類可以備份還原，匯出 Anki 時名稱不會拆成多個�
   expect(toAnkiCsv(mergeDeck([], backup.cards))).toContain('"speak-up::工作_面試"')
   const bad = { ...backup, cards: [{ ...backup.cards[0], tag: 'my:' }] }
   expect(() => parseBackup(JSON.stringify(bad))).toThrow('cards')
+})
+
+test('改名保留開關、進度和其他欄位，合併以目標為準，刪除移到「其他」', async () => {
+  await createCard({ ...content, tag: 'my:面試' })
+  await saveCard('repair-001', { ...content, tag: 'my:面試' })
+  await rateCard('repair-001', 'good')
+  await updateMeta({ hiddenTags: ['housing', 'my:面試'] })
+  const before = await createBackup(1)
+
+  await moveTag('my:面試', 'my:工作')
+  const renamed = await createBackup(1)
+  expect(renamed.cards).toEqual(before.cards.map((c) => ({ ...c, tag: 'my:工作' })))
+  expect(renamed.hiddenTags).toEqual(['housing', 'my:工作'])
+  expect(renamed.progress).toEqual(before.progress)
+
+  await createCard({ ...content, tag: 'my:同事' })
+  await moveTag('my:工作', 'my:同事')
+  expect((await getMeta()).hiddenTags).toEqual(['housing'])
+  expect((await db.cards.toArray()).every((c) => c.tag === 'my:同事')).toBe(true)
+
+  await moveTag('my:同事', 'other')
+  expect((await db.cards.toArray()).map((c) => c.tag)).toEqual(['other', 'other', 'other'])
+})
+
+test('存進關掉的自訂分類會自動打開，恢復內建句子不影響自訂分類的開關', async () => {
+  await updateMeta({ hiddenTags: ['housing', 'my:面試', 'my:同事'] })
+  await createCard({ ...content, tag: 'my:面試' })
+  expect((await getMeta()).hiddenTags).toEqual(['housing', 'my:同事'])
+  await restoreBuiltin()
+  expect((await getMeta()).hiddenTags).toEqual(['my:同事'])
 })

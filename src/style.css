@@ -188,8 +188,18 @@ html:has(.sheet[open]) { overflow: hidden; }
 [aria-checked='true'] > .switch::before { translate: 20px; }
 .add-option { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); margin-bottom: var(--s2); }
 
+/* 分類開關，自訂分類右邊多一個編輯按鈕 */
+.topic { display: flex; }
+.topic > .cell { flex: 1; min-width: 0; }
+.topic > .cell > :first-child { flex-shrink: 1; overflow-wrap: anywhere; }
+.topic .value { flex: none; }
+.topic > .edit { flex: none; width: 52px; padding: 0; border: 0; border-left: 1px solid var(--line); border-radius: 0; color: var(--muted); }
+.edit > .icon { width: 20px; height: 20px; }
+.sheet h3 { margin: 0 0 var(--s2); font-size: 0.9rem; line-height: 1.5; }
+
 /* 有標題、說明和按鈕的設定區塊 */
-.block { padding: var(--s4); }
+.block { margin: 0; padding: var(--s4); }
+.block:first-child { border-top: 0; }
 .block h3 { margin: 0; font-size: 1rem; line-height: 1.5; }
 .block .muted { margin: 0; }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-top: var(--s3); }

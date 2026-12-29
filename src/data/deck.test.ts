@@ -36,3 +36,9 @@ test('自訂分類排在「其他」前面，改到自訂分類的內建句子�
   expect(newCardOrder(custom)).toHaveLength(custom.length)
   expect(activeDeck(custom, ['housing']).some((c) => c.id === housing.id)).toBe(true)
 })
+
+test('關掉自訂分類時，自己新增的句子也一起隱藏', () => {
+  const custom = mergeDeck(sentences, [{ ...mine, tag: 'my:面試' }])
+  expect(activeDeck(custom, ['my:面試']).some((c) => c.id === 'mine-1')).toBe(false)
+  expect(activeDeck(custom, ['housing']).some((c) => c.id === 'mine-1')).toBe(true)
+})

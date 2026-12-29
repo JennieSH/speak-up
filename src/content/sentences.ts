@@ -21,6 +21,11 @@ export const TAG_OPTIONS = Object.entries(TAGS) as [BuiltinTag, string][]
 const isBuiltinTag = (tag: string): tag is BuiltinTag => Object.hasOwn(TAGS, tag)
 export const isCustomTag = (tag: string): tag is `my:${string}` => /^my:\S/.test(tag)
 export const isTag = (tag: string): tag is Tag => isBuiltinTag(tag) || isCustomTag(tag)
+/** 名稱轉成分類，和內建同名就用內建的 */
+export const tagFromName = (name: string): Tag => {
+  const clean = name.trim().replace(/\s+/g, ' ')
+  return TAG_OPTIONS.find(([, builtin]) => builtin === clean)?.[0] ?? `my:${clean}`
+}
 export const tagName = (tag: Tag): string => (isBuiltinTag(tag) ? TAGS[tag] : tag.slice(3))
 
 export type Sentence = {

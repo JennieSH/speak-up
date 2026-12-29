@@ -24,9 +24,16 @@ export const TOPICS = TAG_OPTIONS.map(([tag, name]) => ({
   count: sentences.filter((s) => s.tag === tag).length,
 })).filter((topic) => topic.count > 0)
 
-/** 拿掉關閉主題的內建句子。自己新增的一律保留，練習進度也不會動。 */
+/** 拿掉關閉分類的句子，練習進度不會動。自己新增的句子放在內建分類時一律保留。 */
 export const activeDeck = (deck: DeckCard[], hiddenTags: Tag[] = []): DeckCard[] =>
-  deck.filter((c) => c.source === 'mine' || !hiddenTags.includes(c.tag))
+  deck.filter((c) => !hiddenTags.includes(c.tag) || (c.source === 'mine' && !isCustomTag(c.tag)))
+
+/** 自訂分類和各有幾句，包含關掉的 */
+export function customTopics(cards: Pick<StoredCard, 'tag'>[]) {
+  const counts = new Map<Tag, number>()
+  for (const { tag } of cards) if (isCustomTag(tag)) counts.set(tag, (counts.get(tag) ?? 0) + 1)
+  return [...counts].map(([tag, count]) => ({ tag, name: tagName(tag), count }))
+}
 
 /** 可以選的分類：內建的加上 tags 裡的自訂分類，「其他」排最後 */
 export function tagOptions(tags: Tag[]): (readonly [Tag, string])[] {

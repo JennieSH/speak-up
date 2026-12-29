@@ -4,17 +4,15 @@ import { clearAll, countEdited, restoreBuiltin } from '../data/actions'
 import { createBackup, parseBackup, restoreBackup, toAnkiCsv, type Backup } from '../data/backup'
 import { getMeta, updateMeta } from '../data/db'
 import { sentences } from '../content/sentences'
-import { TOPICS } from '../data/deck'
 import { forgetVoice, pickVoice, saveVoice, useSpeaker, useVoices } from '../speech/useSpeech'
 import { ConfirmButton } from './ConfirmButton'
 import { FilePicker } from './FilePicker'
 import { Icon } from './Icon'
 import { Select } from './Select'
 import { shareFile } from './share'
-import { Sheet } from './Sheet'
 import { SpeechControls } from './SpeechControls'
 import { showToast } from './Toast'
-import { TopicSwitches } from './TopicSwitches'
+import { TopicSettings } from './TopicSettings'
 import { useDeck } from './useDeck'
 import { usePersistentStorage } from './usePersistentStorage'
 
@@ -32,8 +30,6 @@ export function SettingsPage({ onCleared }: { onCleared: () => void }) {
   const [message, setMessage] = useState('')
   const { persisted } = usePersistentStorage()
   const edited = useLiveQuery(countEdited) ?? 0
-  const [pickingTopics, setPickingTopics] = useState(false)
-  const hiddenTags = meta?.hiddenTags ?? []
 
   /** 回傳的文字會留在備份區塊，只用在需要使用者照著做的事；其他結果用 showToast */
   const attempt = async (action: () => Promise<string | void>) => {
@@ -161,26 +157,7 @@ export function SettingsPage({ onCleared }: { onCleared: () => void }) {
         </section>
       </div>
 
-      <h2>題庫</h2>
-      <div className="group">
-        <button className="cell" aria-haspopup="dialog" onClick={() => setPickingTopics(true)}>
-          <span>內建主題</span>
-          <span className="value">{TOPICS.length - hiddenTags.length} 個開啟</span>
-          <Icon name="next" />
-        </button>
-      </div>
-      {pickingTopics && (
-        <Sheet title="內建主題" onClose={() => setPickingTopics(false)}>
-          {() => (
-            <div className="stack">
-              <TopicSwitches hidden={hiddenTags} onChange={(tags) => updateMeta({ hiddenTags: tags })} />
-              <p className="muted">
-                關掉的主題不會出現在練習、句子和 Anki 匯出，練習進度會保留。自己新增的句子不受影響。
-              </p>
-            </div>
-          )}
-        </Sheet>
-      )}
+      <TopicSettings hidden={meta?.hiddenTags ?? []} />
 
       <VoiceSettings />
 
@@ -189,7 +166,7 @@ export function SettingsPage({ onCleared }: { onCleared: () => void }) {
         <ConfirmButton
           className="cell"
           title="恢復內建句子？"
-          detail={`所有主題都會打開，內建的 ${sentences.length} 句全部回來。${edited ? `你改過的 ${edited} 句會改回原文，無法復原。` : ''}練習進度和自己新增的句子都會保留。`}
+          detail={`所有內建主題都會打開，內建的 ${sentences.length} 句全部回來。${edited ? `你改過的 ${edited} 句會改回原文，無法復原。` : ''}練習進度和自己新增的句子都會保留。`}
           action={`恢復 ${sentences.length} 句`}
           onConfirm={async () => {
             try {
