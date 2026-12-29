@@ -81,7 +81,7 @@ You can also edit the built-in sentences there to match how you'd say them, and 
 > [!WARNING]
 > If you remove the app from your Home Screen or change phones, your sentences and practice history are gone. A backup file is the only way to get them back.
 
-- **Back up**: go to **設定** (Settings) → **備份** (Back up) → **Save to Files**. iCloud Drive is a good place for it. The home screen reminds you after 7 days without a backup.
+- **Back up**: go to **設定** (Settings) → **立即備份** (Back up now) → **Save to Files**. iCloud Drive is a good place for it. The home screen reminds you after 7 days without a backup.
 - **Restore**: go to **設定** (Settings) → **從備份檔還原** (Restore from a backup). This **replaces everything on your phone** rather than merging, so pick your latest backup.
 - **Reset built-in sentences**: **設定** (Settings) → **重設內建句子** changes the built-in sentences you edited back to the original text. Your progress and your own sentences are kept.
 - **Clear everything**: **設定** (Settings) → **清空全部資料** deletes your sentences, practice history, and settings, as if you had just installed the app. Only a backup file can bring them back, so back up first.
@@ -104,7 +104,7 @@ Yes. The home screen shows **再練 5 句新的** (Practise 5 more new sentences
 Tap **更新** (Update) when the home screen shows **有新版本** (New version available). If you don't see it, close the app completely and open it again.
 
 **Can I use the sentences in Anki?**
-Yes. Go to **設定** (Settings) and tap **匯出 Anki CSV** (Export Anki CSV). The file contains sentences only, not your practice history, so it can't be used to restore your data.
+Yes. Go to **設定** (Settings) and tap **匯出** (Export) next to **匯出 Anki CSV** (Export Anki CSV). The file contains sentences only, not your practice history, so it can't be used to restore your data.
 
 ## Under the hood
 

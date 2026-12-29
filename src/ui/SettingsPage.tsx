@@ -67,41 +67,32 @@ export function SettingsPage({ onCleared }: { onCleared: () => void }) {
   return (
     <>
       <h1>設定</h1>
-      <h2>備份</h2>
+      <h2>備份與匯出</h2>
+      <p className="lead">
+        資料只存在這支手機，<strong>從主畫面移除 App 或換手機就會消失</strong>。
+      </p>
       <div className="group">
-        <button className="cell" disabled={!current} onClick={backup}>
-          <span>備份</span>
-          <span className="value">上次：{formatTime(meta?.lastBackupAt)}</span>
-          <Icon name="next" />
-        </button>
-        <FilePicker
-          className="cell"
-          onPick={(file) => {
-            setIncoming(undefined)
-            void attempt(async () => {
-              setIncoming(parseBackup(await file.text()))
-            })
-          }}
-        >
-          <span>從備份檔還原</span>
-          <Icon name="next" />
-        </FilePicker>
-        {storage.persisted ? (
-          <div className="cell">
-            <span>持久儲存</span>
-            <span className="value">已允許</span>
+        <section className="block">
+          <h3>備份</h3>
+          <p className="muted">上次備份：{formatTime(meta?.lastBackupAt)}</p>
+          <div className="split">
+            <button className="primary" disabled={!current} onClick={backup}>
+              立即備份
+            </button>
+            <FilePicker
+              onPick={(file) => {
+                setIncoming(undefined)
+                void attempt(async () => {
+                  setIncoming(parseBackup(await file.text()))
+                })
+              }}
+            >
+              從備份檔還原
+            </FilePicker>
           </div>
-        ) : (
-          <button className="cell" onClick={storage.request}>
-            <span>申請持久儲存</span>
-            <span className="value">未允許</span>
-            <Icon name="next" />
-          </button>
-        )}
-      </div>
-      <p role="status">{message}</p>
-        {incoming && current && (
-          <div className="notice">
+          <p role="status">{message}</p>
+          {incoming && current && (
+            <div className="restore">
             <p>還原會完全取代目前的資料，無法復原。</p>
             <table>
               <thead>
@@ -149,12 +140,28 @@ export function SettingsPage({ onCleared }: { onCleared: () => void }) {
               </button>
               <button onClick={() => setIncoming(undefined)}>取消</button>
             </div>
+            </div>
+          )}
+        </section>
+        <section className="block with-button">
+          <div>
+            <h3>匯出 Anki CSV</h3>
+            <p className="muted">給 Anki 用，不能用來還原。</p>
           </div>
-        )}
-      <p className="muted">
-        資料只存在這支手機。<strong>從主畫面移除 App 或換手機，資料就會消失</strong>，只能靠備份還原。
-        {!storage.persisted && '沒有允許持久儲存時，手機空間不足也可能清掉資料。'}
-      </p>
+          <button disabled={!deck} onClick={exportCsv}>
+            匯出
+          </button>
+        </section>
+        <section className="block with-button">
+          <div>
+            <h3>持久儲存</h3>
+            <p className="muted">
+              {storage.persisted ? '已允許，系統不會自動清掉資料。' : '未允許，手機空間不足時可能清掉資料。'}
+            </p>
+          </div>
+          {!storage.persisted && <button onClick={storage.request}>申請</button>}
+        </section>
+      </div>
 
       <h2>題庫</h2>
       <div className="group">
@@ -178,14 +185,6 @@ export function SettingsPage({ onCleared }: { onCleared: () => void }) {
       )}
 
       <VoiceSettings />
-
-      <h2>其他</h2>
-      <div className="group">
-        <button className="cell" disabled={!deck} onClick={exportCsv}>
-          <span>匯出 Anki CSV</span>
-          <Icon name="next" />
-        </button>
-      </div>
 
       <h2>重設</h2>
       <div className="group">
