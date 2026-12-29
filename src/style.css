@@ -115,6 +115,16 @@ nav button { flex: 1; flex-direction: column; gap: 0.1rem; font-size: 0.75rem; l
 nav button:focus-visible { outline-offset: -4px; }
 nav [aria-current] { color: var(--accent); font-weight: 600; }
 
+.home {
+  display: flex;
+  flex-direction: column;
+  /* 開始按鈕靠近導覽列，單手比較好按；高螢幕上不要離內容太遠 */
+  min-height: min(44rem, calc(100dvh - 3rem - var(--nav-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+}
+.home-actions { margin-top: auto; }
+.week { display: flex; gap: 0.5rem; margin: 1rem 0 0.5rem; }
+.week span { width: 14px; height: 14px; border: 1.5px solid var(--border); border-radius: 50%; }
+.week .done { border-color: var(--text); background: var(--text); }
 .today { margin: 2.5rem 0; }
 .today p { margin: 0; }
 .count { font-size: 4.5rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }

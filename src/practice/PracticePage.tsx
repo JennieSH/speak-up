@@ -10,6 +10,7 @@ import { PracticeCard } from './PracticeCard'
 import { buildQueue, daysPracticedThisWeek } from './schedule'
 
 const WEEK = 7 * 86_400_000
+const DAYS_GOAL = 5
 
 type Props = { onPractisingChange: (practising: boolean) => void; practising: boolean; onBackup: () => void }
 
@@ -61,9 +62,10 @@ export function PracticePage({ practising, onPractisingChange, onBackup }: Props
   const firstActivity = Math.min(...reviews.slice(0, 1).map((r) => r.at), ...cards.map((c) => c.createdAt))
   const needsBackup = Number.isFinite(firstActivity) && now - (meta.lastBackupAt ?? firstActivity) > WEEK
   const done = queue.remaining === 0
+  const days = daysPracticedThisWeek(reviews, now)
 
   return (
-    <>
+    <div className="home">
       <h1>開口說</h1>
       {needRefresh && (
         <p className="notice">
@@ -83,32 +85,41 @@ export function PracticePage({ practising, onPractisingChange, onBackup }: Props
             {queue.remaining} <span>張</span>
           </p>
         )}
-        <p className="muted">本週練了 {daysPracticedThisWeek(reviews, now)} 天，目標 5 天</p>
+        <div className="week" aria-hidden="true">
+          {Array.from({ length: DAYS_GOAL }, (_, i) => (
+            <span key={i} className={i < days ? 'done' : undefined} />
+          ))}
+        </div>
+        <p className="muted">
+          本週練了 {days} 天，{days < DAYS_GOAL ? `目標 ${DAYS_GOAL} 天` : '達標了'}
+        </p>
       </div>
 
-      <Select
-        label="練習範圍"
-        value={tag ?? ''}
-        options={[['', '全部情境'], ...TAG_OPTIONS]}
-        onChange={(value) => setTag(value || undefined)}
-      />
+      <div className="home-actions">
+        <Select
+          label="練習範圍"
+          value={tag ?? ''}
+          options={[['', '全部情境'], ...TAG_OPTIONS]}
+          onChange={(value) => setTag(value || undefined)}
+        />
 
-      {!done && (
-        <button
-          className="primary wide"
-          onClick={() => {
-            setNow(Date.now())
-            onPractisingChange(true)
-          }}
-        >
-          開始練習
-        </button>
-      )}
-      {done && queue.unseen > 0 && (
-        <button className="wide" onClick={() => addExtraNew()}>
-          再練 {Math.min(5, queue.unseen)} 句新的
-        </button>
-      )}
-    </>
+        {!done && (
+          <button
+            className="primary wide"
+            onClick={() => {
+              setNow(Date.now())
+              onPractisingChange(true)
+            }}
+          >
+            開始練習
+          </button>
+        )}
+        {done && queue.unseen > 0 && (
+          <button className="wide" onClick={() => addExtraNew()}>
+            再練 {Math.min(5, queue.unseen)} 句新的
+          </button>
+        )}
+      </div>
+    </div>
   )
 }
