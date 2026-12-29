@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { isCustomTag, tagFromName, tagName, type Tag } from '../content/sentences'
 import { moveTag } from '../data/actions'
 import { updateMeta } from '../data/db'
@@ -15,14 +15,21 @@ export function TopicSettings({ hidden }: { hidden: Tag[] }) {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<Tag>()
   const custom = useCustomTopics()
+  // 有自訂分類時先收起內建的，不用往下滑
+  const [showBuiltin, setShowBuiltin] = useState(true)
+  const builtinOn = TOPICS.filter((t) => !hidden.includes(t.tag)).length
   const on = [...TOPICS, ...custom].filter((t) => !hidden.includes(t.tag)).length
+  const openSheet = () => {
+    setShowBuiltin(!custom.length)
+    setOpen(true)
+  }
   const save = (hiddenTags: Tag[]) => updateMeta({ hiddenTags })
 
   return (
     <>
       <h2>題庫</h2>
       <div className="group">
-        <button className="cell" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <button className="cell" aria-haspopup="dialog" onClick={openSheet}>
           <span>分類</span>
           <span className="value">{on} 個開啟</span>
           <Icon name="next" />
@@ -32,10 +39,16 @@ export function TopicSettings({ hidden }: { hidden: Tag[] }) {
         <Sheet title="分類" onClose={() => setOpen(false)}>
           {() => (
             <div className="stack">
-              <div>
-                <h3>內建</h3>
+              <details open={showBuiltin} onToggle={(e) => setShowBuiltin(e.currentTarget.open)}>
+                <summary>
+                  <h3>內建</h3>
+                  <span className="muted">
+                    {builtinOn} / {TOPICS.length} 開啟
+                  </span>
+                  <Icon name="down" />
+                </summary>
                 <TopicSwitches hidden={hidden} onChange={save} />
-              </div>
+              </details>
               <div>
                 <h3>自訂</h3>
                 {custom.length ? (
@@ -66,7 +79,6 @@ export function TopicSettings({ hidden }: { hidden: Tag[] }) {
 type EditProps = { tag: Tag; count: number; existing: Tag[]; onClose: () => void }
 
 function EditTopic({ tag, count, existing, onClose }: EditProps) {
-  const id = useId()
   const [name, setName] = useState(tagName(tag))
   const [error, setError] = useState('')
   const next = tagFromName(name)
@@ -83,41 +95,34 @@ function EditTopic({ tag, count, existing, onClose }: EditProps) {
   }
 
   return (
-    <Sheet
-      title="編輯分類"
-      onClose={onClose}
-      action={
-        <button form={id} className="primary">
-          儲存
-        </button>
-      }
-    >
+    <Sheet title="編輯分類" onClose={onClose}>
       {(close) => (
-        <div className="stack">
-          <form
-            id={id}
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (!name.trim()) return setError('請輸入名稱。')
-              void move(next, merging ? '已合併' : '已儲存', close)
-            }}
-          >
-            {error && <p role="alert">{error}</p>}
-            <label>
-              名稱
-              <input maxLength={20} value={name} onChange={(e) => setName(e.target.value)} />
-            </label>
-            {merging && <p className="muted">已經有「{tagName(next)}」，儲存後這 {count} 句會併過去。</p>}
-          </form>
-          <ConfirmButton
-            title={`刪除「${tagName(tag)}」？`}
-            detail={`裡面的 ${count} 句會移到「其他」，句子和練習進度都會保留。`}
-            action="刪除分類"
-            onConfirm={() => move('other', '已刪除分類', close)}
-          >
-            刪除分類
-          </ConfirmButton>
-        </div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (!name.trim()) return setError('請輸入名稱。')
+            void move(next, merging ? '已合併' : '已儲存', close)
+          }}
+        >
+          <label>
+            名稱
+            <input maxLength={20} value={name} onChange={(e) => setName(e.target.value)} />
+          </label>
+          {error && <p role="alert">{error}</p>}
+          {merging && <p className="muted">已經有「{tagName(next)}」，這 {count} 句會併過去。</p>}
+          <div className="sheet-actions">
+            <ConfirmButton
+              className="danger"
+              title={`刪除「${tagName(tag)}」？`}
+              detail={`裡面的 ${count} 句會移到「其他」，句子和練習進度都會保留。`}
+              action="刪除分類"
+              onConfirm={() => move('other', '已刪除分類', close)}
+            >
+              刪除分類
+            </ConfirmButton>
+            <button className="primary">{merging ? '合併' : '儲存'}</button>
+          </div>
+        </form>
       )}
     </Sheet>
   )

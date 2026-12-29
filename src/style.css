@@ -188,13 +188,19 @@ html:has(.sheet[open]) { overflow: hidden; }
 [aria-checked='true'] > .switch::before { translate: 20px; }
 .add-option { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); margin-bottom: var(--s2); }
 
-/* 分類開關，自訂分類右邊多一個編輯按鈕 */
+/* 分類開關。可以編輯的分成兩個按鈕，左邊名稱、右邊開關 */
 .topic { display: flex; }
 .topic > .cell { flex: 1; min-width: 0; }
-.topic > .cell > :first-child { flex-shrink: 1; overflow-wrap: anywhere; }
+.topic > .cell > span:first-child { flex-shrink: 1; overflow-wrap: anywhere; }
 .topic .value { flex: none; }
-.topic > .edit { flex: none; width: 52px; padding: 0; border: 0; border-left: 1px solid var(--line); border-radius: 0; color: var(--muted); }
-.edit > .icon { width: 20px; height: 20px; }
+.topic > .edit > :first-child { margin-right: 0; }
+.topic > .edit + .cell { flex: none; width: auto; }
+.topic > .edit + .cell > .value { margin-right: 0; }
+.sheet-actions { display: flex; justify-content: space-between; gap: var(--s3); }
+.sheet-actions > button { min-width: 96px; }
+button.danger { color: var(--accent); }
+.sheet summary > .muted { margin-left: auto; }
+.sheet summary > h3 { margin: 0; }
 .sheet h3 { margin: 0 0 var(--s2); font-size: 0.9rem; line-height: 1.5; }
 
 /* 有標題、說明和按鈕的設定區塊 */
