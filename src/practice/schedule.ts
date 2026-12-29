@@ -115,3 +115,16 @@ export function daysPracticedThisWeek(reviews: Review[], now: number): number {
   const monday = dayStart(now, -weekday)
   return new Set(reviews.filter((r) => r.at >= monday).map((r) => dayStart(r.at))).size
 }
+
+/** 練完後的小結。firstTry 是今天第一次遇到就說得出來的張數。 */
+export function summarizeToday({ deck, progress, reviews, now }: Pick<QueueInput, 'deck' | 'progress' | 'reviews' | 'now'>) {
+  const first = new Map<string, Rating>()
+  for (const r of reviews) if (r.at >= dayStart(now) && !first.has(r.cardId)) first.set(r.cardId, r.rating)
+  const inDeck = new Set(deck.map((c) => c.id))
+  const due = progress.filter((p) => inDeck.has(p.id) && p.due < dayStart(now, 2)).length
+  return {
+    practised: first.size,
+    firstTry: [...first.values()].filter((r) => r === 'good').length,
+    dueTomorrow: Math.min(REVIEWS_PER_DAY, due),
+  }
+}

@@ -8,7 +8,7 @@ import { Icon } from '../ui/Icon'
 import { Select } from '../ui/Select'
 import { useDeck } from '../ui/useDeck'
 import { PracticeCard } from './PracticeCard'
-import { buildQueue, daysPracticedThisWeek } from './schedule'
+import { buildQueue, daysPracticedThisWeek, summarizeToday } from './schedule'
 
 const WEEK = 7 * 86_400_000
 const DAYS_GOAL = 5
@@ -45,7 +45,7 @@ export function PracticePage({ practising, onPractisingChange, onBackup }: Props
     if (finished) onPractisingChange(false)
   }, [finished, onPractisingChange])
 
-  if (!data || !queue) return null
+  if (!deck || !data || !queue) return null
 
   const { progress, reviews, cards, meta } = data
 
@@ -72,6 +72,7 @@ export function PracticePage({ practising, onPractisingChange, onBackup }: Props
   const needsBackup = Number.isFinite(firstActivity) && now - (meta.lastBackupAt ?? firstActivity) > WEEK
   const done = queue.remaining === 0
   const days = daysPracticedThisWeek(reviews, now)
+  const summary = summarizeToday({ deck, progress, reviews, now })
 
   return (
     <div className="home">
@@ -88,7 +89,7 @@ export function PracticePage({ practising, onPractisingChange, onBackup }: Props
       )}
 
       <div className="today">
-        <p>{done ? '今天練完了' : '今天還有'}</p>
+        <p className={done ? 'done-title' : undefined}>{done ? '今天練完了' : '今天還有'}</p>
         {!done && (
           <p className="count">
             {queue.remaining} <span>張</span>
@@ -103,6 +104,23 @@ export function PracticePage({ practising, onPractisingChange, onBackup }: Props
           本週練了 {days} 天，{days < DAYS_GOAL ? `目標 ${DAYS_GOAL} 天` : '達標了'}
         </p>
       </div>
+
+      {done && summary.practised > 0 && (
+        <div className="group">
+          <p className="cell">
+            <span>今天練了</span>
+            <strong>{summary.practised} 張</strong>
+          </p>
+          <p className="cell">
+            <span>第一次就說出來</span>
+            <strong>{summary.firstTry} 張</strong>
+          </p>
+          <p className="cell">
+            <span>明天要複習</span>
+            <strong>{summary.dueTomorrow} 張</strong>
+          </p>
+        </div>
+      )}
 
       <div className="home-actions">
         <Select

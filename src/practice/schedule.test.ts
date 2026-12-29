@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { sentences, type Tag } from '../content/sentences'
 import type { Progress, Rating, Review } from '../data/db'
 import { mergeDeck, newCardOrder, type DeckCard } from '../data/deck'
-import { applyRating, buildQueue, dayStart, daysPracticedThisWeek, daysUntilReview, schedule } from './schedule'
+import { applyRating, buildQueue, dayStart, daysPracticedThisWeek, daysUntilReview, schedule, summarizeToday } from './schedule'
 
 const DAY = 86_400_000
 const at = (text: string) => new Date(text).getTime()
@@ -128,4 +128,20 @@ test('說不出來的句子還會再出現，所以不算進已完成的張數',
   const progress = [seen(a!.id, NOW + 3 * DAY), seen(b!.id, NOW + 3 * DAY)]
   const reviews = [review(a!.id, 'good'), review(b!.id, 'again')]
   expect(buildQueue({ deck, progress, reviews, now: NOW }).done).toBe(1)
+})
+
+test('小結只看今天的第一次自評，並算出明天到期的張數', () => {
+  const [a, b, c] = deck
+  const progress = [seen(a!.id, NOW + DAY), seen(b!.id, NOW + 5 * DAY), seen('deleted', NOW + DAY)]
+  const reviews = [
+    review(c!.id, 'good', NOW - DAY),
+    review(a!.id, 'again'),
+    review(b!.id, 'good'),
+    review(a!.id, 'good', NOW + 60_000),
+  ]
+  expect(summarizeToday({ deck, progress, reviews, now: NOW + 120_000 })).toEqual({
+    practised: 2,
+    firstTry: 1,
+    dueTomorrow: 1,
+  })
 })
