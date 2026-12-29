@@ -28,7 +28,7 @@ section { border-top: 1px solid var(--line); padding: 0.25rem 0 1rem; }
 a { color: var(--accent); }
 
 button, select, input, textarea { font: inherit; color: inherit; }
-button, .button {
+button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -126,3 +126,4 @@ summary { min-height: 44px; padding: 0.6rem 0; cursor: pointer; }
 .list-item span { display: block; }
 .list-item .badge { display: inline-block; font-size: 0.8rem; color: var(--accent); }
 .check { display: flex; gap: 0.75rem; align-items: baseline; margin: 0; padding: 0.5rem 0; }
+.version { padding: 0.75rem 0; text-align: center; user-select: none; -webkit-user-select: none; touch-action: manipulation; }

@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { createBackup, parseBackup, restoreBackup, toAnkiCsv, type Backup } from '../data/backup'
 import { getMeta, updateMeta } from '../data/db'
 import { pickVoice, saveVoice, useSpeaker, useVoices } from '../speech/useSpeech'
@@ -135,16 +135,32 @@ export function SettingsPage() {
 
       <section>
         <h2>其他</h2>
-        <div className="row">
-          <button disabled={!deck} onClick={exportCsv}>
-            匯出 Anki CSV
-          </button>
-          <a className="button" href="#device-check">
-            實機測試
-          </a>
-        </div>
+        <button disabled={!deck} onClick={exportCsv}>
+          匯出 Anki CSV
+        </button>
       </section>
+
+      <Version />
     </>
+  )
+}
+
+const TAPS_TO_OPEN = 5
+const TAP_GAP_MS = 1000
+
+/** 連點 5 次打開實機測試頁。主畫面 App 沒有網址列，所以需要一個一般使用者不會碰到的入口。 */
+function Version() {
+  const taps = useRef({ count: 0, last: 0 })
+  const tap = () => {
+    const now = Date.now()
+    const count = now - taps.current.last < TAP_GAP_MS ? taps.current.count + 1 : 1
+    taps.current = { count, last: now }
+    if (count === TAPS_TO_OPEN) location.hash = '#device-check'
+  }
+  return (
+    <p className="muted version" onClick={tap}>
+      版本 {__APP_VERSION__}
+    </p>
   )
 }
 
