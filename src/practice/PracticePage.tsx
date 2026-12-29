@@ -1,22 +1,29 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
-import { TAG_OPTIONS, type Tag } from '../content/sentences'
+import type { Tag } from '../content/sentences'
 import { addExtraNew } from '../data/actions'
 import { db, getMeta } from '../data/db'
+import { tagOptionsIn } from '../data/deck'
 import { Icon } from '../ui/Icon'
 import { animationEnd } from '../ui/motion'
 import { Select } from '../ui/Select'
 import { useDeck } from '../ui/useDeck'
 import { PracticeCard } from './PracticeCard'
 import { buildQueue, daysPracticedThisWeek, summarizeToday } from './schedule'
+import { Setup } from './Setup'
 
 const WEEK = 7 * 86_400_000
 const DAYS_GOAL = 5
 
-type Props = { onPractisingChange: (practising: boolean) => void; practising: boolean; onBackup: () => void }
+type Props = {
+  practising: boolean
+  onPractisingChange: (practising: boolean) => void
+  onOpenSettings: () => void
+  onAddSentence: () => void
+}
 
-export function PracticePage({ practising, onPractisingChange, onBackup }: Props) {
+export function PracticePage({ practising, onPractisingChange, onOpenSettings, onAddSentence }: Props) {
   const [tag, setTag] = useState<Tag>()
   const [leaving, setLeaving] = useState(false)
   const [now, setNow] = useState(Date.now)
@@ -25,6 +32,7 @@ export function PracticePage({ practising, onPractisingChange, onBackup }: Props
     progress: await db.progress.toArray(),
     reviews: await db.reviews.toArray(),
     cards: await db.cards.toArray(),
+    captures: await db.captures.count(),
     meta: await getMeta(),
   }))
   const {
@@ -56,7 +64,12 @@ export function PracticePage({ practising, onPractisingChange, onBackup }: Props
 
   if (!deck || !data || !queue) return null
 
-  const { progress, reviews, cards, meta } = data
+  const { progress, reviews, cards, captures, meta } = data
+
+  // 已經有資料的人不用再選，維持全部開啟
+  if (!meta.hiddenTags && !reviews.length && !cards.length && !captures) {
+    return <Setup onAddSentence={onAddSentence} onOpenSettings={onOpenSettings} />
+  }
 
   if (practising && queue.next) {
     return (
@@ -83,6 +96,26 @@ export function PracticePage({ practising, onPractisingChange, onBackup }: Props
   const days = daysPracticedThisWeek(reviews, now)
   const summary = summarizeToday({ deck, progress, reviews, now })
 
+  if (!deck.length) {
+    return (
+      <div className="home">
+        <h1>開口說</h1>
+        <div className="today">
+          <p className="done-title">還沒有句子</p>
+          <p className="muted">加入自己的句子，或打開內建的題庫，就能開始練習。</p>
+        </div>
+        <div className="home-actions">
+          <button className="primary wide" onClick={onAddSentence}>
+            新增第一句
+          </button>
+          <button className="wide" onClick={onOpenSettings}>
+            到設定打開題庫
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="home">
       <h1>開口說</h1>
@@ -93,7 +126,7 @@ export function PracticePage({ practising, onPractisingChange, onBackup }: Props
       )}
       {needsBackup && (
         <p className="notice">
-          超過 7 天沒備份了。<button onClick={onBackup}>去備份</button>
+          超過 7 天沒備份了。<button onClick={onOpenSettings}>去備份</button>
         </p>
       )}
 
@@ -135,7 +168,7 @@ export function PracticePage({ practising, onPractisingChange, onBackup }: Props
         <Select
           label="練習範圍"
           value={tag ?? ''}
-          options={[['', '全部情境'], ...TAG_OPTIONS]}
+          options={[['', '全部情境'], ...tagOptionsIn(deck)]}
           onChange={(value) => setTag(value || undefined)}
         />
 

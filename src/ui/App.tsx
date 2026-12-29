@@ -14,6 +14,8 @@ type Page = keyof typeof PAGES
 export function App() {
   const [page, setPage] = useState<Page>('practice')
   const [practising, setPractising] = useState(false)
+  /** 從首頁過來新增句子時，直接打開表單 */
+  const [adding, setAdding] = useState(false)
   const [hash, setHash] = useState(location.hash)
   useAutoPersistence()
 
@@ -33,11 +35,15 @@ export function App() {
           <PracticePage
             practising={practising}
             onPractisingChange={setPractising}
-            onBackup={() => setPage('settings')}
+            onOpenSettings={() => setPage('settings')}
+            onAddSentence={() => {
+              setAdding(true)
+              setPage('sentences')
+            }}
           />
         )}
         {page === 'capture' && <CapturePage />}
-        {page === 'sentences' && <SentencesPage />}
+        {page === 'sentences' && <SentencesPage startAdding={adding} />}
         {page === 'settings' && <SettingsPage />}
       </main>
       <Toaster />
@@ -50,6 +56,7 @@ export function App() {
               onClick={() => {
                 setPage(key)
                 setPractising(false)
+                setAdding(false)
                 scrollTo(0, 0)
               }}
             >

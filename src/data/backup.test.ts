@@ -3,7 +3,7 @@ import { beforeEach, expect, test } from 'vitest'
 import { sentences } from '../content/sentences'
 import { createCard, deleteCard, rateCard, resetCard, saveCard } from './actions'
 import { createBackup, parseBackup, restoreBackup, toAnkiCsv } from './backup'
-import { db, getMeta } from './db'
+import { db, getMeta, updateMeta } from './db'
 import { mergeDeck } from './deck'
 
 const { id: _, ...content } = sentences[0]!
@@ -99,4 +99,17 @@ test('存成卡片時，待整理的那筆一起移除', async () => {
 test('Anki CSV 會跳脫引號和 HTML', () => {
   const deck = mergeDeck([{ ...sentences[0]!, answer: 'Say "a < b"', alternatives: [], note: '' }], [])
   expect(toAnkiCsv(deck).split('\n').at(-1)).toContain('"<b>Say ""a &lt; b""</b>","speak-up::repair"')
+})
+
+test('題庫開關跟著備份還原，沒有這個欄位的舊備份檔也能用', async () => {
+  await updateMeta({ hiddenTags: ['housing'] })
+  const backup = await createBackup()
+  await updateMeta({ hiddenTags: [] })
+  await restoreBackup(parseBackup(JSON.stringify(backup)))
+  expect((await getMeta()).hiddenTags).toEqual(['housing'])
+
+  const { hiddenTags: _, ...old } = backup
+  await restoreBackup(parseBackup(JSON.stringify(old)))
+  expect((await getMeta()).hiddenTags).toEqual([])
+  expect(() => parseBackup(JSON.stringify({ ...backup, hiddenTags: ['nope'] }))).toThrow('hiddenTags')
 })

@@ -1,5 +1,5 @@
-import { TAGS } from '../content/sentences'
-import { db, type Capture, type Progress, type Review, type StoredCard } from './db'
+import { TAGS, type Tag } from '../content/sentences'
+import { db, getMeta, type Capture, type Progress, type Review, type StoredCard } from './db'
 import type { DeckCard } from './deck'
 
 export type Backup = {
@@ -10,6 +10,8 @@ export type Backup = {
   progress: Progress[]
   reviews: Review[]
   captures: Capture[]
+  /** 較早的備份檔沒有這個欄位 */
+  hiddenTags?: Tag[]
 }
 
 const tables = [db.cards, db.progress, db.reviews, db.captures, db.meta]
@@ -23,6 +25,7 @@ export const createBackup = (now = Date.now()): Promise<Backup> =>
     progress: await db.progress.toArray(),
     reviews: await db.reviews.toArray(),
     captures: await db.captures.toArray(),
+    hiddenTags: (await getMeta()).hiddenTags ?? [],
   }))
 
 type Check = (value: unknown) => boolean
@@ -30,10 +33,12 @@ const text: Check = (v) => typeof v === 'string'
 const number: Check = (v) => typeof v === 'number' && Number.isFinite(v)
 const texts: Check = (v) => Array.isArray(v) && v.every(text)
 
+const tag: Check = (v) => typeof v === 'string' && Object.hasOwn(TAGS, v)
+
 const SHAPES: Record<'cards' | 'progress' | 'reviews' | 'captures', Record<string, Check>> = {
   cards: {
     id: text,
-    tag: (v) => typeof v === 'string' && Object.hasOwn(TAGS, v),
+    tag,
     situation: text,
     answer: text,
     alternatives: texts,
@@ -81,6 +86,9 @@ export function parseBackup(source: string): Backup {
       rows.every((row) => row && typeof row === 'object' && Object.entries(shape).every(([key, ok]) => ok(row[key])))
     if (!valid) throw new Error(`備份檔的內容有誤（${name}），沒有還原任何資料。`)
   }
+  if (data.hiddenTags !== undefined && !(Array.isArray(data.hiddenTags) && data.hiddenTags.every(tag))) {
+    throw new Error('備份檔的內容有誤（hiddenTags），沒有還原任何資料。')
+  }
   return data as Backup
 }
 
@@ -92,7 +100,7 @@ export const restoreBackup = (backup: Backup) =>
     await db.progress.bulkAdd(backup.progress)
     await db.reviews.bulkAdd(backup.reviews)
     await db.captures.bulkAdd(backup.captures)
-    await db.meta.add({ key: 'app', lastBackupAt: backup.exportedAt })
+    await db.meta.add({ key: 'app', lastBackupAt: backup.exportedAt, hiddenTags: backup.hiddenTags ?? [] })
   })
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')

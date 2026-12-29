@@ -1,4 +1,4 @@
-import { TAGS, type Sentence, type Tag } from '../content/sentences'
+import { sentences, TAG_OPTIONS, TAGS, type Sentence, type Tag } from '../content/sentences'
 import type { StoredCard } from './db'
 
 export type DeckCard = Sentence & { source: 'builtin' | 'edited' | 'mine'; createdAt: number }
@@ -16,6 +16,20 @@ export function mergeDeck(builtin: Sentence[], stored: StoredCard[]): DeckCard[]
   })
   return [...merged, ...[...overrides.values()].map((c): DeckCard => ({ ...c, source: 'mine' }))]
 }
+
+/** 有內建句子、可以在題庫開關的主題 */
+export const TOPICS = TAG_OPTIONS.map(([tag, name]) => ({
+  tag,
+  name,
+  count: sentences.filter((s) => s.tag === tag).length,
+})).filter((topic) => topic.count > 0)
+
+/** 拿掉關閉主題的內建句子。自己新增的一律保留，練習進度也不會動。 */
+export const activeDeck = (deck: DeckCard[], hiddenTags: Tag[] = []): DeckCard[] =>
+  deck.filter((c) => c.source === 'mine' || !hiddenTags.includes(c.tag))
+
+/** 篩選選單只列出真的有句子的分類 */
+export const tagOptionsIn = (deck: DeckCard[] = []) => TAG_OPTIONS.filter(([tag]) => deck.some((c) => c.tag === tag))
 
 /** 自己記的依建立時間排最前面，其餘由各情境輪流 */
 export function newCardOrder(deck: DeckCard[]): DeckCard[] {

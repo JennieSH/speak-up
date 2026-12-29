@@ -89,6 +89,7 @@ button {
 button:disabled { opacity: 0.45; cursor: default; }
 button:active:not(:disabled) { transform: scale(0.96); opacity: 0.7; }
 .primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.link { border-color: transparent; text-decoration: underline; text-underline-offset: 4px; }
 .wide { width: 100%; min-height: var(--control); }
 .round { width: 44px; padding: 0; border-radius: 50%; flex: none; }
 
@@ -180,6 +181,11 @@ html:has(.sheet[open]) { overflow: hidden; }
 .cell > .icon { width: 20px; height: 20px; color: var(--muted); }
 .cell .value { min-width: 0; color: var(--muted); font-size: 0.9rem; text-align: right; overflow-wrap: anywhere; }
 .cell .row { margin: 0; }
+/* 開關 */
+.switch { flex: none; width: 48px; height: 28px; margin-left: var(--s1); padding: 3px; border-radius: 999px; background: var(--border); transition: background 0.15s; }
+.switch::before { content: ''; display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); transition: translate 0.15s; }
+[aria-checked='true'] > .switch { background: var(--accent); }
+[aria-checked='true'] > .switch::before { translate: 20px; }
 button.cell:active:not(:disabled) { transform: none; opacity: 1; background: var(--line); }
 button.cell:focus-visible { outline-offset: -3px; }
 .item { padding: 0 var(--s4); }
@@ -227,12 +233,16 @@ nav [aria-current] { color: var(--accent); font-weight: 600; }
 .home-actions { display: grid; gap: var(--s4); margin-top: auto; padding-top: var(--s8); }
 .today { margin: var(--s4) 0 var(--s8); }
 .today p { margin: 0; }
-.today .done-title { font-size: 2rem; font-weight: 700; line-height: 1.3; }
+.today .done-title { margin-bottom: var(--s2); font-size: 2rem; font-weight: 700; line-height: 1.3; }
 .count { font-size: 4.5rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .count span { font-size: 1.25rem; font-weight: 400; }
 .week { display: flex; gap: var(--s2); margin: var(--s4) 0 var(--s2); }
 .week span { width: 14px; height: 14px; border: 1.5px solid var(--border); border-radius: 50%; }
 .week .done { border-color: var(--text); background: var(--text); }
+
+/* 第一次選主題時先不顯示導覽列，選完再出現 */
+main:has(.setup) ~ nav { display: none; }
+.setup > .muted { margin: 0 0 var(--s4); }
 
 /* 練習 */
 main:has(.practice) { padding-bottom: 0; overflow-x: clip; }

@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Sentence } from '../content/sentences'
+import type { Sentence, Tag } from '../content/sentences'
 
 /** 自己新增的句子，或是對內建句子的修改（id 相同） */
 export type StoredCard = Sentence & { createdAt: number }
@@ -22,7 +22,12 @@ export type Progress = {
 export type Rating = 'again' | 'hard' | 'good'
 export type Review = { id: number; cardId: string; rating: Rating; at: number }
 export type Capture = { id: number; meaning: string; said: string; context: string; createdAt: number }
-export type Meta = { lastBackupAt?: number; extraNew?: { dayStart: number; count: number } }
+export type Meta = {
+  lastBackupAt?: number
+  extraNew?: { dayStart: number; count: number }
+  /** 題庫裡關掉的主題。undefined 代表還沒選過。 */
+  hiddenTags?: Tag[]
+}
 
 export const db = new Dexie('speak-up') as Dexie & {
   cards: EntityTable<StoredCard, 'id'>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { TAG_OPTIONS, type Tag } from '../content/sentences'
+import type { Tag } from '../content/sentences'
 import { createCard, deleteCard, resetCard, saveCard } from '../data/actions'
-import type { DeckCard } from '../data/deck'
+import { tagOptionsIn, type DeckCard } from '../data/deck'
 import { CardForm } from './CardForm'
 import { ConfirmButton } from './ConfirmButton'
 import { Icon } from './Icon'
@@ -9,11 +9,11 @@ import { Select } from './Select'
 import { showToast } from './Toast'
 import { useDeck } from './useDeck'
 
-export function SentencesPage() {
+export function SentencesPage({ startAdding }: { startAdding: boolean }) {
   const deck = useDeck()
   const [tag, setTag] = useState<Tag | ''>('')
   const [search, setSearch] = useState('')
-  const [editing, setEditing] = useState<DeckCard | 'new'>()
+  const [editing, setEditing] = useState<DeckCard | 'new' | undefined>(startAdding ? 'new' : undefined)
 
   const card = editing === 'new' ? undefined : editing
   const query = search.trim().toLowerCase()
@@ -35,10 +35,16 @@ export function SentencesPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <Select label="分類" hideLabel value={tag} options={[['', '全部分類'], ...TAG_OPTIONS]} onChange={setTag} />
+        <Select label="分類" hideLabel value={tag} options={[['', '全部分類'], ...tagOptionsIn(deck)]} onChange={setTag} />
       </div>
-      <p className="muted">{shown?.length ?? 0} 句，點一下可以編輯</p>
-      <ul className="group list">
+      <p className="muted">
+        {shown?.length
+          ? `${shown.length} 句，點一下可以編輯`
+          : deck?.length
+            ? '沒有符合的句子'
+            : deck && '還沒有句子，按「新增」加入第一句'}
+      </p>
+      <ul className="group list" hidden={!shown?.length}>
         {shown?.map((c) => (
           <li key={c.id}>
             <button className="cell list-item" onClick={() => setEditing(c)}>

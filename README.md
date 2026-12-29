@@ -38,7 +38,7 @@ It has only been fully tested on iPhone. Other phones and desktop browsers may w
 
 **You don't need to match the answer word for word.** If the meaning is right and people would understand you, it counts.
 
-To focus on one topic, choose it under **練習範圍** (Practice topic) on the home screen:
+The built-in sentences cover six topics:
 
 - Asking people to repeat or clarify
 - Introductions and small talk
@@ -46,6 +46,10 @@ To focus on one topic, choose it under **練習範圍** (Practice topic) on the 
 - Renting and homestays
 - Travel and getting around
 - Restaurants and ordering
+
+When you first open the app, pick the topics you want, or practise only your own sentences. You can change this any time under **設定** (Settings) → **題庫** (Sentence library) → **內建主題** (Built-in topics). Your progress is kept when you turn a topic off.
+
+To focus on one topic for the day, choose it under **練習範圍** (Practice topic) on the home screen.
 
 ## Add your own sentences
 

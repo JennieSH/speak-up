@@ -2,13 +2,16 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef, useState } from 'react'
 import { createBackup, parseBackup, restoreBackup, toAnkiCsv, type Backup } from '../data/backup'
 import { getMeta, updateMeta } from '../data/db'
+import { TOPICS } from '../data/deck'
 import { pickVoice, saveVoice, useSpeaker, useVoices } from '../speech/useSpeech'
 import { FilePicker } from './FilePicker'
 import { Icon } from './Icon'
 import { Select } from './Select'
 import { shareFile } from './share'
+import { Sheet } from './Sheet'
 import { SpeechControls } from './SpeechControls'
 import { showToast } from './Toast'
+import { TopicSwitches } from './TopicSwitches'
 import { useDeck } from './useDeck'
 import { usePersistentStorage } from './usePersistentStorage'
 
@@ -25,6 +28,8 @@ export function SettingsPage() {
   const [incoming, setIncoming] = useState<Backup>()
   const [message, setMessage] = useState('')
   const storage = usePersistentStorage()
+  const [pickingTopics, setPickingTopics] = useState(false)
+  const hiddenTags = meta?.hiddenTags ?? []
 
   /** 回傳的文字會留在備份區塊，只用在需要使用者照著做的事；其他結果用 showToast */
   const attempt = async (action: () => Promise<string | void>) => {
@@ -147,6 +152,27 @@ export function SettingsPage() {
         資料只存在這支手機。<strong>從主畫面移除 App 或換手機，資料就會消失</strong>，只能靠備份還原。
         {!storage.persisted && '沒有允許持久儲存時，手機空間不足也可能清掉資料。'}
       </p>
+
+      <h2>題庫</h2>
+      <div className="group">
+        <button className="cell" aria-haspopup="dialog" onClick={() => setPickingTopics(true)}>
+          <span>內建主題</span>
+          <span className="value">{TOPICS.length - hiddenTags.length} 個開啟</span>
+          <Icon name="next" />
+        </button>
+      </div>
+      {pickingTopics && (
+        <Sheet title="內建主題" onClose={() => setPickingTopics(false)}>
+          {() => (
+            <div className="stack">
+              <TopicSwitches hidden={hiddenTags} onChange={(tags) => updateMeta({ hiddenTags: tags })} />
+              <p className="muted">
+                關掉的主題不會出現在練習、句子和 Anki 匯出，練習進度會保留。自己新增的句子不受影響。
+              </p>
+            </div>
+          )}
+        </Sheet>
+      )}
 
       <VoiceSettings />
 
