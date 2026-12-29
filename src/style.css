@@ -171,6 +171,17 @@ main:has(.practice) { padding-bottom: 0; overflow-x: clip; }
   padding: 0.5rem 0 calc(1rem + env(safe-area-inset-bottom));
   background: var(--bg);
 }
+.speak-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: start; }
+.mic { grid-column: 2; display: grid; justify-items: center; gap: 0.25rem; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.mic button { width: 72px; height: 72px; padding: 0; border: 0; border-radius: 50%; background: var(--text); color: var(--bg); }
+.mic .icon { width: 2rem; height: 2rem; }
+.mic .recording-now { background: var(--accent); color: var(--on-accent); animation: pulse 1.4s ease-out infinite; }
+@keyframes pulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } to { box-shadow: 0 0 0 16px transparent; } }
+.recording { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.recording progress { flex: 1; min-width: 4rem; }
+.player button { gap: 0.4rem; border-radius: 999px; }
+.player .icon { width: 1.25rem; height: 1.25rem; }
+.solid { fill: currentColor; }
 .ratings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
 .ratings .again { --tone: light-dark(#a93421, #f08a76); }
 .ratings .hard { --tone: light-dark(#855300, #e3b353); }

@@ -8,6 +8,8 @@ import { useRecorder } from '../speech/useRecorder'
 import { Icon } from '../ui/Icon'
 import { animationEnd } from '../ui/motion'
 import { SpeechControls } from '../ui/SpeechControls'
+import { MicButton } from './MicButton'
+import { RecordingPlayer } from './RecordingPlayer'
 import { daysUntilReview } from './schedule'
 
 const RATINGS = [
@@ -89,10 +91,7 @@ export function PracticeCard({ card, progress }: { card: DeckCard; progress?: Pr
         )}
 
         {recorder.url && !recording && (
-          <>
-            <h2>我的錄音</h2>
-            <audio controls src={recorder.url} onPlay={speaker.stop} />
-          </>
+          <RecordingPlayer src={recorder.url} seconds={recorder.takes.at(-1)?.fileSeconds} onPlay={speaker.stop} />
         )}
         {recorder.error && <p role="alert">{recorder.error}</p>}
         {error && <p role="alert">{error}</p>}
@@ -119,18 +118,13 @@ export function PracticeCard({ card, progress }: { card: DeckCard; progress?: Pr
           </>
         ) : (
           <>
-            <div className="row">
+            <div className="speak-row">
               {card.hints.length > 0 && (
                 <button disabled={hinted} onClick={() => setHinted(true)}>
                   提示
                 </button>
               )}
-              <button
-                disabled={recorder.state === 'starting'}
-                onClick={() => (recording ? recorder.stop() : recorder.start())}
-              >
-                {recording ? '停止錄音' : recorder.url ? '重新錄音' : '錄音'}
-              </button>
+              <MicButton recorder={recorder} />
             </div>
             <button className="primary wide" onClick={reveal}>
               看答案
