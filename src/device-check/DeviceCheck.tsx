@@ -3,7 +3,7 @@ import { useRecorder, type Take } from '../speech/useRecorder'
 import { pickVoice, useSpeaker, useVoices } from '../speech/useSpeech'
 import { FilePicker } from '../ui/FilePicker'
 import { SpeechControls } from '../ui/SpeechControls'
-import { usePersistentStorage } from '../ui/usePersistentStorage'
+import { isInstalled, usePersistentStorage } from '../ui/usePersistentStorage'
 import { checkDb } from './checkDb'
 
 const SAMPLE = 'Sorry, I missed that last part. Could you say it again?'
@@ -22,10 +22,6 @@ const CHECKS = [
 ]
 
 const errorText = (e: unknown) => (e instanceof Error ? `${e.name}: ${e.message}` : String(e))
-
-const isStandalone = () =>
-  matchMedia('(display-mode: standalone)').matches ||
-  (navigator as Navigator & { standalone?: boolean }).standalone === true
 
 const describeTake = (t: Take, i: number) =>
   `第 ${i + 1} 次：錄了 ${t.recordedSeconds.toFixed(1)} 秒，檔案 ${t.fileSeconds?.toFixed(1) ?? '無法讀取'} 秒，` +
@@ -148,7 +144,7 @@ export function DeviceCheck() {
   }, [])
 
   const environment = [
-    `開啟方式：${isStandalone() ? '主畫面 App' : '瀏覽器'}`,
+    `開啟方式：${isInstalled() ? '主畫面 App' : '瀏覽器'}`,
     `離線檔案：${offlineReady ? '已準備好' : '尚未準備好'}`,
     `系統：${navigator.userAgent}`,
   ]

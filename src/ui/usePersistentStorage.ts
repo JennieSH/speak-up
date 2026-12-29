@@ -23,6 +23,10 @@ export function useAutoPersistence() {
   }, [])
 }
 
+/** 從主畫面開啟。一般瀏覽器分頁申請持久儲存常被拒絕，所以只在這時顯示。 */
+export const isInstalled = () =>
+  matchMedia('(display-mode: standalone)').matches || ('standalone' in navigator && navigator.standalone === true)
+
 export function usePersistentStorage() {
   const [persisted, setPersisted] = useState<boolean>()
   useEffect(() => {
