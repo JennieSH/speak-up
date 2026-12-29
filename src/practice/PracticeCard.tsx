@@ -6,6 +6,7 @@ import type { DeckCard } from '../data/deck'
 import { pickVoice, useSpeaker, useVoices } from '../speech/useSpeech'
 import { useRecorder } from '../speech/useRecorder'
 import { Icon } from '../ui/Icon'
+import { animationEnd } from '../ui/motion'
 import { SpeechControls } from '../ui/SpeechControls'
 import { daysUntilReview } from './schedule'
 
@@ -35,6 +36,7 @@ export function PracticeCard({ card, progress }: { card: DeckCard; progress?: Pr
   const rate = async (rating: Rating) => {
     setSaving(true)
     speaker.stop()
+    await animationEnd(200)
     try {
       await rateCard(card.id, rating)
     } catch (e) {
@@ -51,7 +53,7 @@ export function PracticeCard({ card, progress }: { card: DeckCard; progress?: Pr
 
   return (
     <article className="practice">
-      <div className="practice-body">
+      <div className={saving ? 'flashcard leaving' : 'flashcard'}>
         <p className="muted">{TAGS[card.tag]}</p>
         <p className="situation">{card.situation}</p>
 

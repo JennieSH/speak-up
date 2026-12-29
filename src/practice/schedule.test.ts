@@ -122,3 +122,10 @@ test('當天重練同一張，不會改變原本排好的複習日', () => {
   expect(applyRating('a', first, 'good', NOW + 60_000)).toBe(first)
   expect(applyRating('a', first, 'good', NOW + DAY)).not.toBe(first)
 })
+
+test('說不出來的句子還會再出現，所以不算進已完成的張數', () => {
+  const [a, b] = deck
+  const progress = [seen(a!.id, NOW + 3 * DAY), seen(b!.id, NOW + 3 * DAY)]
+  const reviews = [review(a!.id, 'good'), review(b!.id, 'again')]
+  expect(buildQueue({ deck, progress, reviews, now: NOW }).done).toBe(1)
+})

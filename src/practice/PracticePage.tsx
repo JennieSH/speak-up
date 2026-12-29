@@ -4,6 +4,7 @@ import { useRegisterSW } from 'virtual:pwa-register/react'
 import { TAG_OPTIONS, type Tag } from '../content/sentences'
 import { addExtraNew } from '../data/actions'
 import { db, getMeta } from '../data/db'
+import { Icon } from '../ui/Icon'
 import { Select } from '../ui/Select'
 import { useDeck } from '../ui/useDeck'
 import { PracticeCard } from './PracticeCard'
@@ -51,10 +52,11 @@ export function PracticePage({ practising, onPractisingChange, onBackup }: Props
   if (practising && queue.next) {
     return (
       <>
-        <header className="bar">
-          <button onClick={() => onPractisingChange(false)}>
-            結束
+        <header className="session-bar">
+          <button className="round" aria-label="結束練習" onClick={() => onPractisingChange(false)}>
+            <Icon name="close" />
           </button>
+          <progress aria-label="今天的進度" value={queue.done} max={queue.done + queue.remaining} />
           <span>還有 {queue.remaining} 張</span>
         </header>
         <PracticeCard

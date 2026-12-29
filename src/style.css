@@ -141,13 +141,30 @@ nav [aria-current] { color: var(--accent); font-weight: 600; }
 .count span { font-size: 1.25rem; font-weight: 400; }
 
 .practice { display: flex; flex-direction: column; min-height: calc(100dvh - 5rem - env(safe-area-inset-top)); }
-.practice-body { flex: 1; padding-bottom: 1rem; }
+.flashcard {
+  margin-bottom: auto;
+  padding: 1rem 1.25rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  animation: card-in 0.22s ease-out;
+}
+.flashcard.leaving { transform: translateX(-110%); opacity: 0; transition: transform 0.2s ease-in, opacity 0.2s ease-in; }
+@keyframes card-in { from { transform: translateX(3rem); opacity: 0; } }
+.session-bar { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+.session-bar progress { flex: 1; min-width: 0; }
+.round { flex: none; width: 44px; padding: 0; border-radius: 50%; }
+progress { appearance: none; height: 8px; border: 0; border-radius: 4px; background: var(--line); overflow: hidden; }
+progress::-webkit-progress-bar { background: var(--line); }
+progress::-webkit-progress-value { background: var(--text); transition: inline-size 0.3s ease-out; }
+progress::-moz-progress-bar { background: var(--text); }
 .situation { font-size: 1.35rem; line-height: 1.6; }
 .hints { font-size: 1.1rem; }
-.answer { border-top: 1px solid var(--line); margin-top: 1rem; }
+.answer { border-top: 1px solid var(--line); margin-top: 1rem; animation: answer-in 0.25s ease-out; }
+@keyframes answer-in { from { transform: translateY(-0.5rem); opacity: 0; } }
 .answer-text { font-size: 1.3rem; font-weight: 600; line-height: 1.45; margin-top: 1rem; }
 .answer ul { margin: 0; padding-left: 1.2rem; }
-main:has(.practice) { padding-bottom: 0; }
+main:has(.practice) { padding-bottom: 0; overflow-x: clip; }
 .actions {
   position: sticky;
   bottom: 0;

@@ -11,6 +11,7 @@ const PATHS = {
   ),
   again: <path d="M4 5v5h5M4.5 10A8 8 0 1 1 4 13" />,
   hard: <path d="M3 13c3-5 6-5 9-1s6 4 9-1" />,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
   down: <path d="m6 9 6 6 6-6" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
 }

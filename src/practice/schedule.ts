@@ -68,7 +68,8 @@ export type QueueInput = {
   extraNew?: { dayStart: number; count: number }
 }
 
-export type Queue = { next?: DeckCard; remaining: number; unseen: number }
+/** done 是今天已經練完、不會再出現的張數 */
+export type Queue = { next?: DeckCard; done: number; remaining: number; unseen: number }
 
 /** 今天的練習佇列完全由紀錄算出來，中途關掉 App 也能接著練 */
 export function buildQueue({ deck, progress, reviews, now, tag, extraNew }: QueueInput): Queue {
@@ -102,6 +103,7 @@ export function buildQueue({ deck, progress, reviews, now, tag, extraNew }: Queu
   const retryReady = retry && todayReviews.length - lastToday.get(retry.id)!.index > RETRY_GAP
   return {
     next: retryReady ? retry : (main[0] ?? retry),
+    done: deck.filter((c) => lastToday.has(c.id) && lastToday.get(c.id)?.rating !== 'again' && inTag(c)).length,
     remaining: main.length + retries.length,
     unseen: unseen.length,
   }
