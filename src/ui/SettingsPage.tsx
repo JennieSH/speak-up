@@ -16,7 +16,7 @@ import { SpeechControls } from './SpeechControls'
 import { showToast } from './Toast'
 import { TopicSwitches } from './TopicSwitches'
 import { useDeck } from './useDeck'
-import { isInstalled, usePersistentStorage } from './usePersistentStorage'
+import { usePersistentStorage } from './usePersistentStorage'
 
 const formatTime = (time?: number) =>
   time ? new Date(time).toLocaleString('zh-TW', { dateStyle: 'medium', timeStyle: 'short' }) : '從來沒有'
@@ -30,7 +30,7 @@ export function SettingsPage({ onCleared }: { onCleared: () => void }) {
   const current = useLiveQuery(() => createBackup())
   const [incoming, setIncoming] = useState<Backup>()
   const [message, setMessage] = useState('')
-  const storage = usePersistentStorage()
+  const { persisted } = usePersistentStorage()
   const edited = useLiveQuery(countEdited) ?? 0
   const [pickingTopics, setPickingTopics] = useState(false)
   const hiddenTags = meta?.hiddenTags ?? []
@@ -144,17 +144,12 @@ export function SettingsPage({ onCleared }: { onCleared: () => void }) {
             </div>
           )}
         </section>
-        {isInstalled() && (
-          <section className="block with-button">
-            <div>
-              <h3>持久儲存</h3>
-              <p className="muted">
-                {storage.persisted ? '已允許，系統不會自動清掉資料。' : '未允許，手機空間不足時可能清掉資料。'}
-              </p>
-            </div>
-            {!storage.persisted && <button onClick={storage.request}>申請</button>}
-          </section>
-        )}
+        <section className="block">
+          <h3>持久儲存</h3>
+          <p className="muted">
+            {persisted ? '已允許，系統不會自動清掉資料。' : '未允許，空間不足或太久沒開時可能清掉資料，請記得備份。'}
+          </p>
+        </section>
         <section className="block with-button">
           <div>
             <h3>匯出 Anki CSV</h3>
