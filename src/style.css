@@ -273,13 +273,13 @@ nav [aria-current] { color: var(--accent); font-weight: 600; }
   min-height: min(740px, calc(100dvh - var(--s4) - var(--s6) - var(--nav) - var(--safe-top) - var(--safe-bottom)));
 }
 .home-actions { display: grid; gap: var(--s4); margin-top: auto; padding-top: var(--s8); }
-.today { margin: var(--s4) 0 var(--s6); }
+.today { margin: var(--s4) 0 var(--s6); text-align: center; }
 .today p { margin: 0; }
 .today .done-title { margin-bottom: var(--s2); font-size: 2rem; font-weight: 700; line-height: 1.3; }
 .count { font-size: 4.5rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .count span { font-size: 1.25rem; font-weight: 400; }
 .week { padding: var(--s4); }
-.week > .muted { margin: var(--s3) 0 0; border: 0; }
+.week > .muted { margin: var(--s3) 0 0; border: 0; text-align: center; }
 .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); }
 .weekdays span { display: grid; justify-items: center; gap: var(--s2); color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
 .weekdays .now { color: var(--text); font-weight: 700; }
