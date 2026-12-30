@@ -29,10 +29,10 @@ test('關掉的主題連到期的複習也不出現，打開後接著複習', ()
   expect(next(['housing'])?.tag).not.toBe('housing')
 })
 
-test('自訂分類排在「其他」前面，改到自訂分類的內建句子也會排進新卡片', () => {
+test('自訂分類排最前面，接著是「其他」，改到自訂分類的內建句子也會排進新卡片', () => {
   const edited = { ...housing, tag: 'my:面試' as const, createdAt: 1 }
   const custom = mergeDeck(sentences, [edited, { ...mine, tag: 'other' }])
-  expect(tagOptionsIn(custom).slice(-2)).toEqual([['my:面試', '面試'], ['other', '其他']])
+  expect(tagOptionsIn(custom).slice(0, 2)).toEqual([['my:面試', '面試'], ['other', '其他']])
   expect(newCardOrder(custom)).toHaveLength(custom.length)
   expect(activeDeck(custom, ['housing']).some((c) => c.id === housing.id)).toBe(true)
 })
@@ -43,10 +43,15 @@ test('關掉自訂分類時，自己新增的句子也一起隱藏', () => {
   expect(activeDeck(custom, ['housing']).some((c) => c.id === 'mine-1')).toBe(true)
 })
 
-test('「其他」有句子才列出，排在自訂分類後面，關掉後自己新增的句子也會隱藏', () => {
-  expect(ownTopics([{ tag: 'housing' }])).toEqual([])
-  const topics = ownTopics([{ tag: 'other' }, { tag: 'my:面試' }, { tag: 'other' }])
-  expect(topics.map((t) => [t.name, t.count])).toEqual([['面試', 1], ['其他', 2]])
+test('「其他」有句子才列出，排在自訂分類後面，自訂分類由新到舊，關掉後自己新增的句子也會隱藏', () => {
+  expect(ownTopics([{ tag: 'housing', createdAt: 1 }])).toEqual([])
+  const topics = ownTopics([
+    { tag: 'my:面試', createdAt: 1 },
+    { tag: 'other', createdAt: 3 },
+    { tag: 'my:同事', createdAt: 2 },
+    { tag: 'other', createdAt: 4 },
+  ])
+  expect(topics.map((t) => [t.name, t.count])).toEqual([['同事', 1], ['面試', 1], ['其他', 2]])
   const deck = mergeDeck([], [{ ...sentences[0]!, id: 'mine-1', tag: 'other', createdAt: 1 }])
   expect(activeDeck(deck, ['other'])).toEqual([])
   expect(activeDeck(deck, ['housing'])).toHaveLength(1)

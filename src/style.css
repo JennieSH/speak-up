@@ -140,8 +140,11 @@ details[open] > summary > .icon { rotate: 180deg; }
   font-weight: 400;
   line-height: 1.6;
   overscroll-behavior: contain;
+  /* 捲到選取的項目時，不要被固定的標題列蓋住 */
+  scroll-padding-top: 80px;
   --sheet-bg: var(--surface);
 }
+.sheet:has(.add-option) { scroll-padding-top: 144px; }
 .sheet.full { --sheet-bg: var(--bg); height: calc(100dvh - var(--safe-top) - var(--s3)); max-height: none; }
 .sheet-body { padding: 0 var(--s5) calc(var(--s6) + var(--safe-bottom)); }
 .sheet-bar {
@@ -152,7 +155,9 @@ details[open] > summary > .icon { rotate: 180deg; }
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--s3);
-  padding: var(--s5) 0 var(--s4);
+  /* 和內容的距離一半放在 margin，標題列才不會蓋住下方的選取框 */
+  margin-bottom: var(--s2);
+  padding: var(--s5) 0 var(--s2);
   background: var(--sheet-bg);
 }
 .sheet-bar h2 { margin: 0; font-size: 1.15rem; }
@@ -169,7 +174,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 @keyframes fade-in { from { opacity: 0; } }
 .options { list-style: none; margin: 0; padding: 0; }
 .options li + li { border-top: 1px solid var(--line); }
-.options button { justify-content: space-between; gap: var(--s3); width: 100%; min-height: 52px; padding: var(--s3) 0; border: 0; border-radius: 0; line-height: 1.5; text-align: left; }
+/* 左右往外多留空間，選取框才不會貼著文字 */
+.options button { justify-content: space-between; gap: var(--s3); width: calc(100% + 2 * var(--s3)); min-height: 52px; margin: 0 calc(-1 * var(--s3)); padding: var(--s3); border: 0; border-radius: var(--radius-control); line-height: 1.5; text-align: left; }
 .options button:focus-visible { outline-offset: -3px; }
 .options [aria-current] { color: var(--accent); font-weight: 600; }
 
@@ -186,7 +192,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 .switch::before { content: ''; display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); transition: translate 0.15s; }
 [aria-checked='true'] > .switch { background: var(--accent); }
 [aria-checked='true'] > .switch::before { translate: 20px; }
-.add-option { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); margin-bottom: var(--s2); }
+/* 固定在標題列（72px）下方，捲動清單時還是能新增 */
+.add-option { position: sticky; top: 72px; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); margin-top: calc(-1 * var(--s2)); padding: var(--s2) 0; background: var(--sheet-bg); }
 
 /* 分類開關。可以編輯的分成兩個按鈕，左邊名稱、右邊開關 */
 .topic { display: flex; }

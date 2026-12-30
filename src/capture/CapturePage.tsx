@@ -53,7 +53,7 @@ export function CapturePage() {
       </form>
 
       <h2 className="section-title">待整理（{captures?.length ?? 0}）</h2>
-      {captures?.length === 0 && <p className="muted">記下的句子會出現在這裡，有空再問 AI、存成卡片。</p>}
+      {captures?.length === 0 && <p className="muted">記下的句子會出現在這裡，有空再問 AI，存進句子。</p>}
       {!!captures?.length && (
         <div className="group">
           {captures.map((c) => (
@@ -116,7 +116,7 @@ function CaptureItem({ capture }: { capture: Capture }) {
       </label>
       <div className="row">
         <button className="primary" disabled={!reply.trim()} onClick={parse}>
-          拆成卡片
+          填入表單
         </button>
         <button onClick={fillByHand}>自己填</button>
         <ConfirmButton
@@ -135,12 +135,12 @@ function CaptureItem({ capture }: { capture: Capture }) {
       {draft && (
         <CardForm
           initial={draft}
-          title="整理成卡片"
-          submitLabel="存成卡片"
+          title="新增句子"
+          submitLabel="儲存"
           notice={message}
           onSubmit={async (content) => {
             await createCard(content, capture.id)
-            showToast('已存成卡片')
+            showToast('已儲存')
           }}
           onClose={() => {
             setDraft(undefined)

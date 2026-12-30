@@ -23,7 +23,7 @@ const lines = (s: string, separator: RegExp) => s.split(separator).map((x) => x.
 
 export function CardForm({ initial, title, submitLabel, notice, onSubmit, onClose, children }: Props) {
   const id = useId()
-  const own = useOwnTopics()
+  const own = useOwnTopics().map((t) => t.tag)
   const [tag, setTag] = useState<Tag>(initial?.tag ?? 'other')
   const [situation, setSituation] = useState(initial?.situation ?? '')
   const [answer, setAnswer] = useState(initial?.answer ?? '')
@@ -87,7 +87,8 @@ export function CardForm({ initial, title, submitLabel, notice, onSubmit, onClos
               <Select
                 label="分類"
                 value={tag}
-                options={tagOptions([...own.map((c) => c.tag), tag])}
+                // 剛輸入、還沒存的分類排最前面
+                options={tagOptions(own.includes(tag) ? own : [tag, ...own])}
                 onChange={setTag}
                 create={tagFromName}
               />

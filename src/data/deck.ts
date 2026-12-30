@@ -28,24 +28,25 @@ export const TOPICS = TAG_OPTIONS.map(([tag, name]) => ({
 export const activeDeck = (deck: DeckCard[], hiddenTags: Tag[] = []): DeckCard[] =>
   deck.filter((c) => !hiddenTags.includes(c.tag) || (c.source === 'mine' && !isOwnTag(c.tag)))
 
-/** 自訂分類和各有幾句，包含關掉的。「其他」有句子時排最後 */
-export function ownTopics(cards: Pick<StoredCard, 'tag'>[]) {
+/** 自訂分類和各有幾句，包含關掉的。最近新增過句子的排前面，「其他」有句子時排最後 */
+export function ownTopics(cards: Pick<StoredCard, 'tag' | 'createdAt'>[]) {
+  const newestFirst = [...cards].sort((a, b) => b.createdAt - a.createdAt)
   const counts = new Map<Tag, number>()
-  for (const { tag } of cards) if (isOwnTag(tag)) counts.set(tag, (counts.get(tag) ?? 0) + 1)
+  for (const { tag } of newestFirst) if (isOwnTag(tag)) counts.set(tag, (counts.get(tag) ?? 0) + 1)
   const topics = [...counts].map(([tag, count]) => ({ tag, name: tagName(tag), count }))
   return [...topics.filter((t) => t.tag !== 'other'), ...topics.filter((t) => t.tag === 'other')]
 }
 
-/** 可以選的分類：內建的加上 tags 裡的自訂分類，「其他」排最後 */
+/** 可以選的分類：tags 裡的自訂分類照原本順序排最前面，接著是「其他」和內建主題 */
 export function tagOptions(tags: Tag[]): (readonly [Tag, string])[] {
   const custom = [...new Set(tags)].filter(isCustomTag).map((tag) => [tag, tagName(tag)] as const)
-  return [...TAG_OPTIONS.filter(([tag]) => tag !== 'other'), ...custom, ['other', tagName('other')]]
+  return [...custom, ['other', tagName('other')], ...TAG_OPTIONS.filter(([tag]) => tag !== 'other')]
 }
 
 /** 篩選選單只列出真的有句子的分類 */
 export function tagOptionsIn(deck: DeckCard[] = []) {
   const used = new Set(deck.map((c) => c.tag))
-  return tagOptions([...used]).filter(([tag]) => used.has(tag))
+  return tagOptions(ownTopics(deck).map((t) => t.tag)).filter(([tag]) => used.has(tag))
 }
 
 /** 自己記的依建立時間排最前面，其餘由各情境輪流 */

@@ -61,8 +61,8 @@ Best when you **don't know how to say it in English**.
 
 1. Go to **記一句** (Save a phrase), write down what you wanted to say, and tap **先記下來** (Save for now).
 2. When you have time, open the saved note, tap **複製 prompt** (Copy prompt), and paste it into any AI assistant you use, such as ChatGPT, Claude, or Gemini.
-3. Paste the whole reply back and tap **拆成卡片** (Turn into a card).
-4. Check it and tap **存成卡片** (Save as a card).
+3. Paste the whole reply back and tap **填入表單** (Fill in the form).
+4. Check it and tap **儲存** (Save).
 
 The app never sends anything to an AI by itself. Only what you paste there is shared.
 

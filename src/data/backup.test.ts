@@ -89,7 +89,7 @@ test('改回內建內容保留練習紀錄，刪除自己的句子則一起刪',
   expect(await db.progress.get(mine.id)).toBeUndefined()
 })
 
-test('存成卡片時，待整理的那筆一起移除', async () => {
+test('存成句子時，待整理的那筆一起移除', async () => {
   await seed()
   const capture = (await db.captures.toArray())[0]!
   await createCard(content, capture.id)
