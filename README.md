@@ -1,123 +1,123 @@
-# speak-up (開口說)
+# 開口說 speak-up
 
-English | [繁體中文](README.zh-TW.md)
+繁體中文 | [English](README.en.md)
 
-You understand English, but freeze when it's time to speak? speak-up gives you a few everyday situations each day, so you can practise until the words come out on their own. It's made for Traditional Chinese speakers: the interface and prompts are in Traditional Chinese.
+看得懂英文，要開口時卻卡住？這個 APP 每天給你幾個生活情境，讓你練到能直接說出來。介面和題目都是繁體中文。
 
-**[Open the app](https://jenniesh.github.io/speak-up/)**
+**[打開 APP](https://jenniesh.github.io/speak-up/)**
 
-- **Speak first, then check**: each prompt describes a situation, not a sentence to translate word for word.
-- **About 10 minutes a day**: 5 new sentences daily, with automatic reviews for the ones you struggle with.
-- **151 everyday sentences**: covering common situations when living abroad, with other ways to say them and common mistakes.
-- **Free, no sign-up**: works offline, and your practice history stays on your device.
+- **先說再看答案**：題目是中文情境，不是要你逐字翻譯的句子。
+- **每天約 10 分鐘**：每天 5 句新的，說不順的會自動安排複習。
+- **151 句生活英文**：涵蓋在國外生活常遇到的狀況，附上其他說法和常見錯誤。
+- **免費、不用註冊**：可以離線使用，練習紀錄只留在你的裝置上。
 
-| Home | Speak from a situation | Check and rate yourself | Save a phrase |
+| 首頁 | 看情境開口說 | 看答案、自評 | 記一句 |
 |---|---|---|---|
-| ![Home screen showing how many cards are left today](docs/screenshots/home.png) | ![A situation in Chinese with keyword hints](docs/screenshots/situation.png) | ![The answer, alternatives, and rating buttons](docs/screenshots/answer.png) | ![Form for saving something you couldn't say](docs/screenshots/capture.png) |
+| ![首頁：今天還有幾張](docs/screenshots/home.png) | ![中文情境和提示](docs/screenshots/situation.png) | ![答案、其他說法和自評按鈕](docs/screenshots/answer.png) | ![記下剛剛不會講的句子](docs/screenshots/capture.png) |
 
-## Getting started
+## 開始使用
 
-1. Open <https://jenniesh.github.io/speak-up/> in Safari on your iPhone.
-2. Tap **Share**, then **Add to Home Screen**.
-3. From then on, **always open it from the Home Screen icon**. Safari and the Home Screen app keep separate records, so switching between them won't carry your progress over.
+1. 用 iPhone 的 Safari 打開 <https://jenniesh.github.io/speak-up/>。
+2. 按「分享」→「加入主畫面」。
+3. 之後**都從主畫面的圖示打開**。Safari 和主畫面 APP 的紀錄是分開的，混著用會對不起來。
 
-It has only been fully tested on iPhone. Other phones and desktop browsers may work, but not every feature is guaranteed.
+目前只在 iPhone 上完整測試過，其他手機和電腦的瀏覽器也許能用，但不保證每個功能都正常。
 
-## How to practise
+## 怎麼練習
 
-1. Tap **開始練習** (Start practice) and read the situation.
-2. **Say it out loud in English.** If you're stuck, tap **提示** (Hint) for keywords. You can also tap **錄音** (Record) to record yourself.
-3. Tap **看答案** (Show answer) and listen to the example. You can slow it down, pause it, or play your own recording to compare.
-4. Choose the result that fits best:
+1. 按「開始練習」，讀中文情境。
+2. **直接用英文說出來。** 想不到可以按「提示」看關鍵字，也可以按「錄音」錄下自己的聲音。
+3. 按「看答案」，聽示範。可以放慢、暫停，或播放自己的錄音來比較。
+4. 選一個最符合的結果：
 
-| Button | When to tap it | What happens next |
+| 按鈕 | 什麼時候按 | 之後 |
 |---|---|---|
-| **說不出來** (Couldn't say it) | You didn't finish, or the meaning was wrong | It comes back shortly, until you can say it |
-| **有點卡** (A bit stuck) | You finished, but took more than 3 seconds to start or used a hint | You review it in a few days |
-| **說得出來** (Got it) | You started within 3 seconds, without a hint | You review it after a longer gap, up to 30 days |
+| 說不出來 | 沒講完，或意思不對 | 等一下會再出現，直到說出來為止 |
+| 有點卡 | 講完了，但想了超過 3 秒，或看了提示 | 過幾天再複習 |
+| 說得出來 | 3 秒內開口，而且沒看提示 | 隔更久再複習，最長 30 天 |
 
-**You don't need to match the answer word for word.** If the meaning is right and people would understand you, it counts.
+**不用和答案一字不差**，意思正確、對方聽得懂就算說出來了。
 
-The built-in sentences cover six topics:
+內建句子分成六個主題：
 
-- Asking people to repeat or clarify
-- Introductions and small talk
-- Class discussions and sharing opinions
-- Renting and homestays
-- Travel and getting around
-- Restaurants and ordering
+- 請對方重說與確認
+- 自我介紹與閒聊
+- 課堂討論與表達意見
+- 租屋與寄宿家庭
+- 旅遊與交通
+- 餐廳與點餐
 
-When you first open the app, pick the topics you want, or practise only your own sentences. You can change this any time under **設定** (Settings) → **題庫** (Sentence library) → **分類** (Categories). Your progress is kept when you turn a topic off.
+第一次打開時，可以選擇要練哪些主題，或只練自己的句子。之後到「設定」→「題庫」→「分類」隨時調整，關掉的主題會保留練習進度。
 
-To focus on one topic for the day, choose it under **練習範圍** (Practice topic) on the home screen.
+當天想集中練某一類，可以在首頁的「練習範圍」選擇。
 
-## Add your own sentences
+## 加入自己的句子
 
-Your own sentences come up before the built-in ones. There are two ways to add them:
+自己加的句子，練習時會優先出現。有兩種加法：
 
-### Option 1: With an AI assistant
+### 方法一：透過 AI
 
-Best when you **don't know how to say it in English**.
+適合**不知道英文怎麼說**的時候。
 
-1. Go to **記一句** (Save a phrase), write down what you wanted to say, and tap **先記下來** (Save for now).
-2. When you have time, open the saved note, tap **複製 prompt** (Copy prompt), and paste it into any AI assistant you use, such as ChatGPT, Claude, or Gemini.
-3. Paste the whole reply back and tap **填入表單** (Fill in the form).
-4. Check it and tap **儲存** (Save).
+1. 到「記一句」寫下想表達什麼，按「先記下來」。
+2. 有空時打開那筆紀錄，按「複製 prompt」，貼到你平常用的 AI（例如 ChatGPT、Claude 或 Gemini）。
+3. 把 AI 的回覆整段貼回來，按「填入表單」。
+4. 檢查內容，按「儲存」。
 
-The app never sends anything to an AI by itself. Only what you paste there is shared.
+APP 不會自動把內容傳給 AI，只有你自己貼過去的才會。
 
-### Option 2: By hand
+### 方法二：手動新增
 
-Best when you **already know how to say it in English**.
+適合**已經知道英文怎麼說**的時候。
 
-1. Go to **句子** (Sentences) and tap **＋**.
-2. Fill in the situation in Chinese and the English sentence. The other fields are optional.
-3. Tap **儲存** (Save).
+1. 到「句子」按「＋」。
+2. 填寫中文情境和英文，其他欄位可以留空。
+3. 按「儲存」。
 
-You can also edit the built-in sentences there to match how you'd say them, and app updates won't overwrite your changes.
+內建的句子也能在「句子」裡改成你習慣的說法，更新 APP 不會蓋掉你的修改。
 
-### Your own categories
+### 自訂分類
 
-When editing a sentence, open **更多欄位** (More fields) → **分類** (Category), type a name, and tap **加入** (Add). You can then practise just that category under **練習範圍** (Practice topic), and the AI prompt offers it as a choice too. A category disappears once no sentence uses it.
+編輯句子時，在「更多欄位」→「分類」輸入名稱，按「加入」。之後就能在「練習範圍」單獨練這一類，請 AI 整理時也會列入選項。分類裡沒有句子時，會自動消失。
 
-Under **設定** (Settings) → **題庫** (Sentence library) → **分類** (Categories), you can turn your own categories on or off, and tap the pencil icon next to its name to rename or delete one. Deleting a category moves its sentences to **其他** (Other) and keeps your progress. Sentences without a category also go there. You can turn it on or off, but not rename or delete it.
+到「設定」→「題庫」→「分類」可以開關自訂分類，點名稱旁的鉛筆圖示可以改名或刪除。刪除分類時，裡面的句子會移到「其他」，練習進度也會保留。沒選分類的句子也放在「其他」，可以開關，但不能改名或刪除。
 
-## Back up your data
+## 記得備份
 
 > [!WARNING]
-> If you remove the app from your Home Screen or change devices, your sentences and practice history are gone. A backup file is the only way to get them back.
+> 從主畫面移除 APP 或換裝置，句子和練習紀錄都會消失，只能靠備份檔還原。
 
-- **Back up**: go to **設定** (Settings) → **立即備份** (Back up now) → **Save to Files**. iCloud Drive is a good place for it. The home screen reminds you after 30 days without a backup. You can dismiss the reminder, and it comes back after 14 days if you still haven't backed up.
-- **Restore**: go to **設定** (Settings) → **從備份檔還原** (Restore from a backup). This **replaces everything on your device** rather than merging, so pick your latest backup.
-- **Restore built-in sentences**: **設定** (Settings) → **恢復內建句子** turns every built-in topic back on and changes the built-in sentences you edited back to the original text. Your progress and your own sentences are kept.
-- **Clear everything**: **設定** (Settings) → **清空全部資料** deletes your sentences, practice history, and settings, as if you had just installed the app. Only a backup file can bring them back, so back up first.
+- **備份**：「設定」→「立即備份」→「儲存到檔案」，建議存到 iCloud 雲碟。超過 30 天沒備份，首頁會提醒你；提醒可以關閉，14 天後還沒備份會再出現。
+- **還原**：「設定」→「從備份檔還原」。還原會**取代裝置上現有的全部資料**，不是合併，請選最新的備份檔。
+- **恢復內建句子**：「設定」→「恢復內建句子」，打開所有內建主題，並把你改過的內建句子改回原文。練習進度和自己新增的句子都會保留。
+- **清空全部資料**：「設定」→「清空全部資料」，刪除句子、練習紀錄和設定，回到第一次使用的狀態。清空後只能靠備份檔還原，請先備份。
 
-## FAQ
+## 常見問題
 
-**Why is there no sound?**
-Turn off silent mode on your iPhone, then check the volume.
+**朗讀沒有聲音？**
+先關閉 iPhone 的靜音模式，再確認音量。
 
-**Does it check my pronunciation?**
-No. Speech recognition in iPhone web apps isn't reliable yet and can mark correct answers as wrong. Instead, you judge for yourself by listening to the example and your own recording.
+**會幫我檢查發音嗎？**
+不會。iPhone 網頁的語音辨識還不穩定，容易把說對的判成錯的，所以改由你聽示範、對照錄音來判斷。
 
-**Do I have to record myself?**
-No. You can practise without allowing the microphone. Recordings are never saved, and disappear when you move to the next card.
+**一定要錄音嗎？**
+不用，不允許麥克風也能練習。錄音不會存檔，換下一張就會消失。
 
-**I've finished for today. Can I do more?**
-Yes. The home screen shows **再練 5 句新的** (Practise 5 more new sentences).
+**今天練完了，還想多練？**
+首頁會出現「再練 5 句新的」。
 
-**How do I update the app?**
-Tap **更新** (Update) when the home screen shows **有新版本** (New version available). If you don't see it, close the app completely and open it again.
+**怎麼更新？**
+首頁出現「有新版本」時按「更新」。沒出現的話，完全關掉 APP 再打開一次。
 
-**Can I use the sentences in Anki?**
-Yes. Go to **設定** (Settings) and tap **匯出** (Export) next to **匯出 Anki CSV** (Export Anki CSV). The file contains sentences only, not your practice history, so it can't be used to restore your data.
+**可以把句子帶到 Anki 嗎？**
+可以，到「設定」的「匯出 Anki CSV」按「匯出」。這個檔案只有句子，沒有練習紀錄，不能用來還原。
 
-## Under the hood
+## 技術介紹
 
-- **Front end**: React, TypeScript, and Vite, built as an offline-ready PWA with no back end.
-- **Review scheduling**: uses the FSRS spaced repetition algorithm (`ts-fsrs`). The daily queue is worked out from your history, so you can close the app and pick up where you left off.
-- **Data**: stored on the device in IndexedDB (Dexie). Backups are checked before restoring, and your existing data is kept if a restore fails.
-- **iPhone audio**: works around silent recordings after playback and speech rate settings that have almost no effect.
-- **Testing and deployment**: Vitest covers scheduling, backup and restore, and parsing AI replies. GitHub Actions tests and deploys every push to GitHub Pages.
+- **前端**：React、TypeScript、Vite，做成可離線使用的 PWA，沒有後端。
+- **複習排程**：使用 FSRS 間隔複習演算法（`ts-fsrs`），每天的練習清單由紀錄即時算出，中途關掉也能接著練。
+- **資料**：存在裝置的 IndexedDB（Dexie）。還原前會先檢查備份檔，寫入失敗時保留原本的資料。
+- **iPhone 語音**：處理了播放後再錄音會沒有聲音、語速設定幾乎無效等問題。
+- **測試與部署**：用 Vitest 測試排程、備份還原和 AI 回覆拆解，推送後由 GitHub Actions 測試並部署到 GitHub Pages。
 
-For the project structure, editing sentences, deployment, and iPhone limitations, see the [development notes](docs/DEVELOPMENT.md) (in Traditional Chinese).
+程式結構、修改句子、部署和 iPhone 的技術限制，請看[開發說明](docs/DEVELOPMENT.md)。
