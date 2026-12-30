@@ -2,7 +2,7 @@ import { isCustomTag, isTag, tagName, type Tag } from '../content/sentences'
 import { db, getMeta, type Capture, type Progress, type Review, type StoredCard } from './db'
 import type { DeckCard } from './deck'
 
-/** 格式改到舊版 App 讀不懂時才加一 */
+/** 格式改到舊版 APP 讀不懂時才加一 */
 const VERSION = 2
 
 export type Backup = {
@@ -83,7 +83,7 @@ export function parseBackup(source: string): Backup {
     throw new Error(
       number(data.version) && Number(data.version) < VERSION
         ? '這是舊版的備份檔，已經不能還原。'
-        : '備份檔的版本不符，請先更新 App。',
+        : '備份檔的版本不符，請先更新 APP。',
     )
   }
   if (!number(data.exportedAt)) throw new Error('備份檔缺少日期。')

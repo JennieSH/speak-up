@@ -41,7 +41,7 @@ export function PracticePage({ practising, onPractisingChange, onOpenSettings, o
     updateServiceWorker,
   } = useRegisterSW()
 
-  // 主畫面 App 常常放在背景過夜，回來時要重新判斷今天是哪一天
+  // 主畫面 APP 常常放在背景過夜，回來時要重新判斷今天是哪一天
   useEffect(() => {
     const refresh = () => document.visibilityState === 'visible' && setNow(Date.now())
     document.addEventListener('visibilitychange', refresh)

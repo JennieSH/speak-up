@@ -5,7 +5,7 @@ export type DeckCard = Sentence & { source: 'builtin' | 'edited' | 'mine'; creat
 
 /**
  * 內建句子不存進資料庫，只存使用者的修改，讀取時再合併。
- * 這樣 App 更新內建句子時，改過的保留修改，沒改過的自動換新。
+ * 這樣 APP 更新內建句子時，改過的保留修改，沒改過的自動換新。
  */
 export function mergeDeck(builtin: Sentence[], stored: StoredCard[]): DeckCard[] {
   const overrides = new Map(stored.map((c) => [c.id, c]))

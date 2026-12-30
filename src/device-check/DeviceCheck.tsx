@@ -9,15 +9,15 @@ import { checkDb } from './checkDb'
 const SAMPLE = 'Sorry, I missed that last part. Could you say it again?'
 
 const CHECKS = [
-  '從主畫面開啟，下方顯示「主畫面 App」',
+  '從主畫面開啟，下方顯示「主畫面 APP」',
   '朗讀：慢速明顯比正常慢',
   '朗讀：可以暫停、繼續、停止',
   '錄音：錄完播放，連續三次都聽得到',
   '錄音後再朗讀，音量正常',
-  '儲存：完全關閉 App 再開，筆數還在',
+  '儲存：完全關閉 APP 再開，筆數還在',
   '備份：能存到「檔案」的 iCloud 雲碟',
   '還原：清空後能從備份檔讀回筆數',
-  '離線：開飛航模式並重開 App，仍能開啟和朗讀',
+  '離線：開飛航模式並重開 APP，仍能開啟和朗讀',
   '重裝：移除圖示、重新加入後，能從備份檔還原',
 ]
 
@@ -144,7 +144,7 @@ export function DeviceCheck() {
   }, [])
 
   const environment = [
-    `開啟方式：${isInstalled() ? '主畫面 App' : '瀏覽器'}`,
+    `開啟方式：${isInstalled() ? '主畫面 APP' : '瀏覽器'}`,
     `離線檔案：${offlineReady ? '已準備好' : '尚未準備好'}`,
     `系統：${navigator.userAgent}`,
   ]
@@ -169,7 +169,7 @@ export function DeviceCheck() {
     <main>
       <h1>speak-up 實機測試</h1>
       <p>
-        <a href="#">回到 App</a>。這裡的資料和正式資料分開，可以放心清空。
+        <a href="#">回到 APP</a>。這裡的資料和正式資料分開，可以放心清空。
       </p>
       <section>
         <h2>環境</h2>
@@ -182,7 +182,7 @@ export function DeviceCheck() {
       <Storage />
       <section>
         <h2>檢查清單</h2>
-        <p>重開 App 後勾選會清空，建議最後再一次勾完。</p>
+        <p>重開 APP 後勾選會清空，建議最後再一次勾完。</p>
         {CHECKS.map((c) => (
           <label className="check" key={c}>
             <input

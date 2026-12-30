@@ -77,7 +77,7 @@ export type Queue = {
   unseen: number
 }
 
-/** 今天的練習佇列完全由紀錄算出來，中途關掉 App 也能接著練 */
+/** 今天的練習佇列完全由紀錄算出來，中途關掉 APP 也能接著練 */
 export function buildQueue({ deck, progress, reviews, now, tag, extraNew }: QueueInput): Queue {
   const today = dayStart(now)
   const tomorrow = dayStart(now, 1)

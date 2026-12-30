@@ -66,7 +66,7 @@ export function SettingsPage({ onCleared }: { onCleared: () => void }) {
       <h1>設定</h1>
       <h2>備份與匯出</h2>
       <p className="lead">
-        資料只存在這個裝置，<strong>從主畫面移除 App 或換裝置就會消失</strong>。
+        資料只存在這個裝置，<strong>從主畫面移除 APP 或換裝置就會消失</strong>。
       </p>
       <div className="group">
         <section className="block">
@@ -219,7 +219,7 @@ export function SettingsPage({ onCleared }: { onCleared: () => void }) {
 const TAPS_TO_OPEN = 5
 const TAP_GAP_MS = 1000
 
-/** 連點 5 次打開實機測試頁。主畫面 App 沒有網址列，所以需要一個一般使用者不會碰到的入口。 */
+/** 連點 5 次打開實機測試頁。主畫面 APP 沒有網址列，所以需要一個一般使用者不會碰到的入口。 */
 function Version() {
   const taps = useRef({ count: 0, last: 0 })
   const tap = () => {

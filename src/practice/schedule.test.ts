@@ -111,7 +111,7 @@ test('剩下的張數分成複習、新句子和重練，選範圍時只算那�
   expect(buildQueue({ ...input, tag: 'dining' }).parts).toEqual({ review: 0, fresh: 4, retry: 0 })
 })
 
-test('App 更新內建句子：改過的不覆蓋，沒改過的換新', () => {
+test('APP 更新內建句子：改過的不覆蓋，沒改過的換新', () => {
   const [a, b] = sentences as [(typeof sentences)[0], (typeof sentences)[0]]
   const updated = [{ ...a, answer: 'new a' }, { ...b, answer: 'new b' }]
   const merged = mergeDeck(updated, [{ ...a, answer: 'my a', createdAt: 1 }])

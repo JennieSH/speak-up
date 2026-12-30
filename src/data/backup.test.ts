@@ -113,10 +113,10 @@ test('題庫開關跟著備份還原，內容有誤會擋下', async () => {
   }
 })
 
-test('版本不同的備份檔會擋下，並說明是太舊還是要更新 App', async () => {
+test('版本不同的備份檔會擋下，並說明是太舊還是要更新 APP', async () => {
   const backup = await createBackup()
   expect(() => parseBackup(JSON.stringify({ ...backup, version: 1 }))).toThrow('舊版的備份檔')
-  expect(() => parseBackup(JSON.stringify({ ...backup, version: 3 }))).toThrow('請先更新 App')
+  expect(() => parseBackup(JSON.stringify({ ...backup, version: 3 }))).toThrow('請先更新 APP')
 })
 
 test('恢復內建句子會打開所有主題、移除修改，其他資料都不動', async () => {

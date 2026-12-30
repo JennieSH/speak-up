@@ -7,7 +7,7 @@ export const showToast = (message: string): void => {
   dispatchEvent(new CustomEvent(EVENT, { detail: message }))
 }
 
-/** 畫面下方短暫出現的訊息，整個 App 只放一個 */
+/** 畫面下方短暫出現的訊息，整個 APP 只放一個 */
 export function Toaster() {
   const [toast, setToast] = useState<{ id: number; message: string }>()
 

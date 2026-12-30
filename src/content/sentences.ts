@@ -1437,10 +1437,10 @@ export const sentences: Sentence[] = [
   {
     id: 'dining-026',
     tag: 'dining',
-    situation: "你在外送 App 點的餐少了一樣。打電話給餐廳說明，並問怎麼處理。",
+    situation: "你在外送 APP 點的餐少了一樣。打電話給餐廳說明，並問怎麼處理。",
     answer: "Hi, I just got my order, but the dumplings are missing. Can you send them over, or should I ask for a refund through the app?",
     alternatives: ["Part of my order didn't show up. What's the best way to sort this out?", "I paid for dumplings, but they weren't in the bag."],
     hints: ["just got my order", "missing", "send them over"],
-    note: "東西少了說 “The dumplings are missing”。“sort out” 是處理解決。透過 App 點的，通常要在 App 裡申請退款。",
+    note: "東西少了說 “The dumplings are missing”。“sort out” 是處理解決。透過 APP 點的，通常要在 APP 裡申請退款。",
   },
 ]
