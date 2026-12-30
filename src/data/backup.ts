@@ -2,16 +2,18 @@ import { isCustomTag, isTag, tagName, type Tag } from '../content/sentences'
 import { db, getMeta, type Capture, type Progress, type Review, type StoredCard } from './db'
 import type { DeckCard } from './deck'
 
+/** 格式改到舊版 App 讀不懂時才加一 */
+const VERSION = 2
+
 export type Backup = {
   app: 'speak-up'
-  version: 1
+  version: typeof VERSION
   exportedAt: number
   cards: StoredCard[]
   progress: Progress[]
   reviews: Review[]
   captures: Capture[]
-  /** 較早的備份檔沒有這個欄位 */
-  hiddenTags?: Tag[]
+  hiddenTags: Tag[]
 }
 
 const tables = [db.cards, db.progress, db.reviews, db.captures, db.meta]
@@ -19,7 +21,7 @@ const tables = [db.cards, db.progress, db.reviews, db.captures, db.meta]
 export const createBackup = (now = Date.now()): Promise<Backup> =>
   db.transaction('r', tables, async () => ({
     app: 'speak-up',
-    version: 1,
+    version: VERSION,
     exportedAt: now,
     cards: await db.cards.toArray(),
     progress: await db.progress.toArray(),
@@ -77,7 +79,13 @@ export function parseBackup(source: string): Backup {
     throw new Error('檔案不完整，或不是備份檔。')
   }
   if (typeof data !== 'object' || data?.app !== 'speak-up') throw new Error('這不是 speak-up 的備份檔。')
-  if (data.version !== 1) throw new Error('備份檔的版本不符，請先更新 App。')
+  if (data.version !== VERSION) {
+    throw new Error(
+      number(data.version) && Number(data.version) < VERSION
+        ? '這是舊版的備份檔，已經不能還原。'
+        : '備份檔的版本不符，請先更新 App。',
+    )
+  }
   if (!number(data.exportedAt)) throw new Error('備份檔缺少日期。')
   for (const [name, shape] of Object.entries(SHAPES)) {
     const rows = data[name]
@@ -86,7 +94,7 @@ export function parseBackup(source: string): Backup {
       rows.every((row) => row && typeof row === 'object' && Object.entries(shape).every(([key, ok]) => ok(row[key])))
     if (!valid) throw new Error(`備份檔的內容有誤（${name}），沒有還原任何資料。`)
   }
-  if (data.hiddenTags !== undefined && !(Array.isArray(data.hiddenTags) && data.hiddenTags.every(tag))) {
+  if (!Array.isArray(data.hiddenTags) || !data.hiddenTags.every(tag)) {
     throw new Error('備份檔的內容有誤（hiddenTags），沒有還原任何資料。')
   }
   return data as Backup
@@ -100,7 +108,7 @@ export const restoreBackup = (backup: Backup) =>
     await db.progress.bulkAdd(backup.progress)
     await db.reviews.bulkAdd(backup.reviews)
     await db.captures.bulkAdd(backup.captures)
-    await db.meta.add({ key: 'app', lastBackupAt: backup.exportedAt, hiddenTags: backup.hiddenTags ?? [] })
+    await db.meta.add({ key: 'app', lastBackupAt: backup.exportedAt, hiddenTags: backup.hiddenTags })
   })
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')

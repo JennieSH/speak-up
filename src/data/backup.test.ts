@@ -51,7 +51,7 @@ test('壞掉的檔案會被擋下，不動到現有資料', async () => {
     'null',
     '{}',
     JSON.stringify(good).slice(0, -20),
-    JSON.stringify({ ...good, version: 2 }),
+    JSON.stringify({ ...good, app: 'other-app' }),
     JSON.stringify({ ...good, reviews: undefined }),
     JSON.stringify({ ...good, progress: [{ ...good.progress[0], due: '明天' }] }),
     JSON.stringify({ ...good, cards: [{ ...good.cards[0], tag: 'nope' }] }),
@@ -101,17 +101,22 @@ test('Anki CSV 會跳脫引號和 HTML', () => {
   expect(toAnkiCsv(deck).split('\n').at(-1)).toContain('"<b>Say ""a &lt; b""</b>","speak-up::repair"')
 })
 
-test('題庫開關跟著備份還原，沒有這個欄位的舊備份檔也能用', async () => {
+test('題庫開關跟著備份還原，內容有誤會擋下', async () => {
   await updateMeta({ hiddenTags: ['housing'] })
   const backup = await createBackup()
   await updateMeta({ hiddenTags: [] })
   await restoreBackup(parseBackup(JSON.stringify(backup)))
   expect((await getMeta()).hiddenTags).toEqual(['housing'])
 
-  const { hiddenTags: _, ...old } = backup
-  await restoreBackup(parseBackup(JSON.stringify(old)))
-  expect((await getMeta()).hiddenTags).toEqual([])
-  expect(() => parseBackup(JSON.stringify({ ...backup, hiddenTags: ['nope'] }))).toThrow('hiddenTags')
+  for (const hiddenTags of [undefined, ['nope']]) {
+    expect(() => parseBackup(JSON.stringify({ ...backup, hiddenTags }))).toThrow('hiddenTags')
+  }
+})
+
+test('版本不同的備份檔會擋下，並說明是太舊還是要更新 App', async () => {
+  const backup = await createBackup()
+  expect(() => parseBackup(JSON.stringify({ ...backup, version: 1 }))).toThrow('舊版的備份檔')
+  expect(() => parseBackup(JSON.stringify({ ...backup, version: 3 }))).toThrow('請先更新 App')
 })
 
 test('恢復內建句子會打開所有主題、移除修改，其他資料都不動', async () => {
