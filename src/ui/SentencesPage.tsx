@@ -81,7 +81,7 @@ export function SentencesPage({ startAdding }: { startAdding: boolean }) {
               </span>
               {/* 已經選了分類，就不重複標示 */}
               {!tag && <span className="badge">{tagName(c.tag)}</span>}
-              {c.source === 'edited' && <span className="badge">改過</span>}
+              {c.source === 'edited' && <span className="badge">已修改</span>}
               </span>
               <Icon name="next" />
             </button>

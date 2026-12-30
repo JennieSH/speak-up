@@ -178,7 +178,7 @@ export function SettingsPage({ onCleared }: { onCleared: () => void }) {
           }}
         >
           <span>恢復內建句子</span>
-          <span className="value">{edited ? `改過 ${edited} 句` : ''}</span>
+          <span className="value">{edited ? `已修改 ${edited} 句` : ''}</span>
           <Icon name="next" />
         </ConfirmButton>
         <ConfirmButton
