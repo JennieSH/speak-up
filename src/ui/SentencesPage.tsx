@@ -51,7 +51,7 @@ export function SentencesPage({ startAdding }: { startAdding: boolean }) {
       <div className="list-head">
       <p className="muted">
         {shown?.length
-          ? `${shown.length} 句`
+          ? `共 ${shown.length} 句`
           : deck?.length
             ? '沒有符合的句子'
             : deck && '目前沒有句子，可以按「＋」新增，或到設定打開分類'}
