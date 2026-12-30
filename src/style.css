@@ -294,8 +294,9 @@ nav [aria-current] { color: var(--accent); font-weight: 600; }
 .with-wave { display: flex; align-items: center; gap: var(--s2); }
 .with-wave .wave { height: 20px; color: var(--accent); }
 /* 和主畫面圖示相同，深色模式也不變色 */
-.logo { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: var(--s3); border-radius: 13px; background: #b23a27; color: #faf8f5; }
-.logo .wave { width: 40px; }
+.logo { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 10px; background: #b23a27; color: #faf8f5; }
+.logo .wave { width: 32px; }
+.with-logo { display: flex; align-items: center; gap: var(--s3); }
 
 /* 第一次選主題時先不顯示導覽列，選完再出現 */
 main:has(.setup) ~ nav { display: none; }
