@@ -20,6 +20,8 @@ export const TAG_OPTIONS = Object.entries(TAGS) as [BuiltinTag, string][]
 
 const isBuiltinTag = (tag: string): tag is BuiltinTag => Object.hasOwn(TAGS, tag)
 export const isCustomTag = (tag: string): tag is `my:${string}` => /^my:\S/.test(tag)
+/** 只放使用者自己句子的分類：自訂的，加上沒選分類時用的「其他」 */
+export const isOwnTag = (tag: Tag) => tag === 'other' || isCustomTag(tag)
 export const isTag = (tag: string): tag is Tag => isBuiltinTag(tag) || isCustomTag(tag)
 /** 名稱轉成分類，和內建同名就用內建的 */
 export const tagFromName = (name: string): Tag => {

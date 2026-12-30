@@ -5,7 +5,7 @@ import { tagOptions } from '../data/deck'
 import { Icon } from './Icon'
 import { Select } from './Select'
 import { Sheet } from './Sheet'
-import { useCustomTopics } from './useDeck'
+import { useOwnTopics } from './useDeck'
 
 type Props = {
   initial?: CardContent
@@ -23,7 +23,7 @@ const lines = (s: string, separator: RegExp) => s.split(separator).map((x) => x.
 
 export function CardForm({ initial, title, submitLabel, notice, onSubmit, onClose, children }: Props) {
   const id = useId()
-  const custom = useCustomTopics()
+  const own = useOwnTopics()
   const [tag, setTag] = useState<Tag>(initial?.tag ?? 'other')
   const [situation, setSituation] = useState(initial?.situation ?? '')
   const [answer, setAnswer] = useState(initial?.answer ?? '')
@@ -87,7 +87,7 @@ export function CardForm({ initial, title, submitLabel, notice, onSubmit, onClos
               <Select
                 label="分類"
                 value={tag}
-                options={tagOptions([...custom.map((c) => c.tag), tag])}
+                options={tagOptions([...own.map((c) => c.tag), tag])}
                 onChange={setTag}
                 create={tagFromName}
               />

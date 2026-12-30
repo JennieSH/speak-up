@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, expect, test } from 'vitest'
-import { sentences } from '../content/sentences'
+import { sentences, type Tag } from '../content/sentences'
 import { clearAll, countEdited, createCard, deleteCard, moveTag, rateCard, restoreBuiltin, resetCard, saveCard } from './actions'
 import { createBackup, parseBackup, restoreBackup, toAnkiCsv } from './backup'
 import { db, getMeta, updateMeta } from './db'
@@ -178,4 +178,20 @@ test('存進關掉的自訂分類會自動打開，恢復內建句子不影響�
   expect((await getMeta()).hiddenTags).toEqual(['housing', 'my:同事'])
   await restoreBuiltin()
   expect((await getMeta()).hiddenTags).toEqual(['my:同事'])
+})
+
+test('「其他」關掉後，有句子存進或移進來會自動打開，恢復內建句子不影響它的開關', async () => {
+  const hiddenTags: Tag[] = ['housing', 'other']
+  await updateMeta({ hiddenTags })
+  await createCard({ ...content, tag: 'other' })
+  expect((await getMeta()).hiddenTags).toEqual(['housing'])
+
+  await createCard({ ...content, tag: 'my:面試' })
+  await updateMeta({ hiddenTags })
+  await moveTag('my:面試', 'other')
+  expect((await getMeta()).hiddenTags).toEqual(['housing'])
+
+  await updateMeta({ hiddenTags })
+  await restoreBuiltin()
+  expect((await getMeta()).hiddenTags).toEqual(['other'])
 })

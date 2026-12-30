@@ -8,19 +8,20 @@ import { Icon } from './Icon'
 import { Sheet } from './Sheet'
 import { showToast } from './Toast'
 import { TopicSwitches } from './TopicSwitches'
-import { useCustomTopics } from './useDeck'
+import { useOwnTopics } from './useDeck'
 
 /** 設定頁的題庫：開關所有分類，改名或刪除自訂分類 */
 export function TopicSettings({ hidden }: { hidden: Tag[] }) {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<Tag>()
-  const custom = useCustomTopics()
+  const own = useOwnTopics()
+  const custom = own.filter((t) => isCustomTag(t.tag))
   // 有自訂分類時先收起內建的，不用往下滑
   const [showBuiltin, setShowBuiltin] = useState(true)
   const builtinOn = TOPICS.filter((t) => !hidden.includes(t.tag)).length
-  const on = [...TOPICS, ...custom].filter((t) => !hidden.includes(t.tag)).length
+  const on = [...TOPICS, ...own].filter((t) => !hidden.includes(t.tag)).length
   const openSheet = () => {
-    setShowBuiltin(!custom.length)
+    setShowBuiltin(!own.length)
     setOpen(true)
   }
   const save = (hiddenTags: Tag[]) => updateMeta({ hiddenTags })
@@ -51,14 +52,13 @@ export function TopicSettings({ hidden }: { hidden: Tag[] }) {
               </details>
               <div>
                 <h3>自訂</h3>
-                {custom.length ? (
-                  <TopicSwitches hidden={hidden} onChange={save} topics={custom} onEdit={setEditing} />
-                ) : (
-                  <p className="muted">還沒有。編輯句子時，可以在「更多欄位」的「分類」加入。</p>
+                {own.length > 0 && <TopicSwitches hidden={hidden} onChange={save} topics={own} onEdit={setEditing} />}
+                {!custom.length && (
+                  <p className="muted">編輯句子時，可以在「更多欄位」的「分類」加入自己的分類。</p>
                 )}
               </div>
               <p className="muted">
-                關掉的分類不會出現在練習、句子和 Anki 匯出，練習進度會保留。自己新增的句子放在內建分類時不受影響。
+                關掉的分類不會出現在練習、句子和 Anki 匯出，練習進度會保留。自己新增的句子放在內建主題時不受影響。
               </p>
             </div>
           )}

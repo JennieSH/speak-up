@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { sentences } from '../content/sentences'
 import { buildQueue, schedule } from '../practice/schedule'
-import { activeDeck, mergeDeck, newCardOrder, tagOptionsIn, TOPICS } from './deck'
+import { activeDeck, mergeDeck, newCardOrder, ownTopics, tagOptionsIn, TOPICS } from './deck'
 
 const NOW = new Date('2027-01-13T10:00:00').getTime()
 const DAY = 86_400_000
@@ -41,4 +41,13 @@ test('關掉自訂分類時，自己新增的句子也一起隱藏', () => {
   const custom = mergeDeck(sentences, [{ ...mine, tag: 'my:面試' }])
   expect(activeDeck(custom, ['my:面試']).some((c) => c.id === 'mine-1')).toBe(false)
   expect(activeDeck(custom, ['housing']).some((c) => c.id === 'mine-1')).toBe(true)
+})
+
+test('「其他」有句子才列出，排在自訂分類後面，關掉後自己新增的句子也會隱藏', () => {
+  expect(ownTopics([{ tag: 'housing' }])).toEqual([])
+  const topics = ownTopics([{ tag: 'other' }, { tag: 'my:面試' }, { tag: 'other' }])
+  expect(topics.map((t) => [t.name, t.count])).toEqual([['面試', 1], ['其他', 2]])
+  const deck = mergeDeck([], [{ ...sentences[0]!, id: 'mine-1', tag: 'other', createdAt: 1 }])
+  expect(activeDeck(deck, ['other'])).toEqual([])
+  expect(activeDeck(deck, ['housing'])).toHaveLength(1)
 })

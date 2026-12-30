@@ -1,4 +1,4 @@
-import { isCustomTag, sentences, type Sentence, type Tag } from '../content/sentences'
+import { isOwnTag, isCustomTag, sentences, type Sentence, type Tag } from '../content/sentences'
 import { applyRating, dayStart, NEW_PER_DAY } from '../practice/schedule'
 import { db, getMeta, updateMeta, type Rating } from './db'
 
@@ -17,19 +17,19 @@ const setHidden = async (change: (hidden: Tag[]) => Tag[]) => {
   if (hiddenTags) await updateMeta({ hiddenTags: change(hiddenTags) })
 }
 
-/** 存進關掉的自訂分類時自動打開，不然剛存的句子會不見 */
-const showCustom = (tag: Tag) => (isCustomTag(tag) ? setHidden((hidden) => hidden.filter((t) => t !== tag)) : undefined)
+/** 存進關掉的自訂分類或「其他」時自動打開，不然剛存的句子會不見 */
+const showOwn = (tag: Tag) => (isOwnTag(tag) ? setHidden((hidden) => hidden.filter((t) => t !== tag)) : undefined)
 
 export const saveCard = (id: string, content: CardContent) =>
   db.transaction('rw', db.cards, db.meta, async () => {
-    await showCustom(content.tag)
+    await showOwn(content.tag)
     const existing = await db.cards.get(id)
     await db.cards.put({ ...content, id, createdAt: existing?.createdAt ?? Date.now() })
   })
 
 export const createCard = (content: CardContent, captureId?: number) =>
   db.transaction('rw', db.cards, db.captures, db.meta, async () => {
-    await showCustom(content.tag)
+    await showOwn(content.tag)
     await db.cards.add({ ...content, id: `mine-${crypto.randomUUID()}`, createdAt: Date.now() })
     if (captureId !== undefined) await db.captures.delete(captureId)
   })
@@ -57,9 +57,10 @@ export const moveTag = (from: Tag, to: Tag) =>
     if (from === to) return
     const merging = !isCustomTag(to) || (await db.cards.filter((c) => c.tag === to).count()) > 0
     await db.cards.filter((c) => c.tag === from).modify({ tag: to })
-    // 改名時保留開關狀態，合併時以目標分類為準
+    // 改名時保留開關狀態，合併時以目標分類為準。移到「其他」則打開，不然句子會不見
     await setHidden((hidden) => {
       const rest = hidden.filter((t) => t !== from && (merging || t !== to))
+      if (to === 'other') return rest.filter((t) => t !== to)
       return !merging && hidden.includes(from) ? [...rest, to] : rest
     })
   })
@@ -69,11 +70,11 @@ const builtinIds = sentences.map((s) => s.id)
 /** 有幾句內建句子被改過 */
 export const countEdited = () => db.cards.where('id').anyOf(builtinIds).count()
 
-/** 讓內建句子全部回來：打開所有內建主題，改過的改回原文。練習進度、自己新增的句子和自訂分類的開關都不動。 */
+/** 讓內建句子全部回來：打開所有內建主題，改過的改回原文。練習進度、自己新增的句子、自訂分類和「其他」的開關都不動。 */
 export const restoreBuiltin = () =>
   db.transaction('rw', db.cards, db.meta, async () => {
     await db.cards.where('id').anyOf(builtinIds).delete()
-    await updateMeta({ hiddenTags: (await getMeta()).hiddenTags?.filter(isCustomTag) ?? [] })
+    await updateMeta({ hiddenTags: (await getMeta()).hiddenTags?.filter(isOwnTag) ?? [] })
   })
 
 /** 刪掉這個裝置上的所有資料，回到第一次使用的狀態。同一個 transaction，不會只清一半。 */

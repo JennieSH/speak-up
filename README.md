@@ -80,7 +80,7 @@ You can also edit the built-in sentences there to match how you'd say them, and 
 
 When editing a sentence, open **更多欄位** (More fields) → **分類** (Category), type a name, and tap **加入** (Add). You can then practise just that category under **練習範圍** (Practice topic), and the AI prompt offers it as a choice too. A category disappears once no sentence uses it.
 
-Under **設定** (Settings) → **題庫** (Sentence library) → **分類** (Categories), you can turn your own categories on or off, and tap the pencil icon next to its name to rename or delete one. Deleting a category moves its sentences to **其他** (Other) and keeps your progress.
+Under **設定** (Settings) → **題庫** (Sentence library) → **分類** (Categories), you can turn your own categories on or off, and tap the pencil icon next to its name to rename or delete one. Deleting a category moves its sentences to **其他** (Other) and keeps your progress. Sentences without a category also go there. You can turn it on or off, but not rename or delete it.
 
 ## Back up your data
 
