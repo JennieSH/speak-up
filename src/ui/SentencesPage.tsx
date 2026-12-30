@@ -51,7 +51,7 @@ export function SentencesPage({ startAdding }: { startAdding: boolean }) {
       <div className="list-head">
       <p className="muted">
         {shown?.length
-          ? `${shown.length} 句，點一下可以編輯`
+          ? `${shown.length} 句`
           : deck?.length
             ? '沒有符合的句子'
             : deck && '目前沒有句子，可以按「＋」新增，或到設定打開分類'}
@@ -59,10 +59,14 @@ export function SentencesPage({ startAdding }: { startAdding: boolean }) {
       {!!shown?.length && (
         <button
           aria-label={`排序：${order === 'newest' ? '新到舊' : '舊到新'}，按一下切換`}
-          onClick={() => fromTop(setOrder)(order === 'newest' ? 'oldest' : 'newest')}
+          onClick={() => {
+            const next = order === 'newest' ? 'oldest' : 'newest'
+            fromTop(setOrder)(next)
+            // 只有圖示，切換後用文字說明目前的順序
+            showToast(next === 'newest' ? '新到舊' : '舊到新')
+          }}
         >
-          <Icon name="sort" />
-          {order === 'newest' ? '新到舊' : '舊到新'}
+          <Icon name={order} />
         </button>
       )}
       </div>

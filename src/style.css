@@ -360,8 +360,8 @@ progress::-moz-progress-bar { background: var(--text); }
 html:has(.filters) { scroll-padding-top: calc(72px + var(--safe-top)); }
 .list-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 44px; margin-bottom: var(--s1); }
 .list-head p { margin: 0; }
-.list-head button { flex: none; margin-right: calc(-1 * var(--s2)); padding: 0 var(--s2); border-color: transparent; font-size: 0.9rem; }
-.list-head .icon { width: 20px; height: 20px; }
+/* 圖示右緣對齊清單，按鈕仍有 44px 可以按 */
+.list-head button { flex: none; width: 44px; margin-right: -10px; padding: 0; border-color: transparent; }
 .section-title { margin-top: var(--s10); }
 .version { margin: var(--s6) 0 0; padding: var(--s3) 0; text-align: center; touch-action: manipulation; }
 
