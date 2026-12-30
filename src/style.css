@@ -279,7 +279,7 @@ nav [aria-current] { color: var(--accent); font-weight: 600; }
 .count { font-size: 4.5rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .count span { font-size: 1.25rem; font-weight: 400; }
 .week { padding: var(--s4); }
-.week > .muted { margin: var(--s3) 0 0; border: 0; text-align: center; }
+.week > .muted { margin: var(--s5) 0 0; border: 0; text-align: center; }
 .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); }
 .weekdays span { display: grid; justify-items: center; gap: var(--s2); color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
 .weekdays .now { color: var(--text); font-weight: 700; }
@@ -287,7 +287,7 @@ nav [aria-current] { color: var(--accent); font-weight: 600; }
 .weekdays .done { border-color: var(--text); background: var(--text); }
 /* 小螢幕同時有提醒時，開始按鈕也不會被導覽列蓋住 */
 @media (max-height: 700px) {
-  .today { margin-top: 0; }
+  .today { margin: 0 0 var(--s4); }
   .home-actions { padding-top: var(--s4); }
 }
 
