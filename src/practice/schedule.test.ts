@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { sentences, type Tag } from '../content/sentences'
 import type { Progress, Rating, Review } from '../data/db'
 import { mergeDeck, newCardOrder, type DeckCard } from '../data/deck'
-import { applyRating, buildQueue, dayStart, daysPracticedThisWeek, daysUntilReview, schedule, summarizeToday } from './schedule'
+import { applyRating, buildQueue, dayStart, daysUntilReview, practiceWeek, schedule, summarizeToday } from './schedule'
 
 const DAY = 86_400_000
 const at = (text: string) => new Date(text).getTime()
@@ -96,9 +96,19 @@ test('今天稍晚到期的也算今天，明天的不算', () => {
   expect(queue.remaining).toBe(1 + 5)
 })
 
-test('本週練習天數從星期一算起，同一天只算一次', () => {
-  const times = ['2027-01-10T20:00', '2027-01-11T09:00', '2027-01-11T21:00', '2027-01-13T09:00']
-  expect(daysPracticedThisWeek(times.map((t) => review('a', 'good', at(t))), NOW)).toBe(2)
+test('本週紀錄從星期一算起，凌晨 4 點前算前一天', () => {
+  const times = ['2027-01-10T20:00', '2027-01-11T03:00', '2027-01-12T09:00', '2027-01-12T21:00', '2027-01-14T03:00']
+  const week = practiceWeek(times.map((t) => review('a', 'good', at(t))), NOW)
+  expect(week).toEqual({ days: [false, true, true, false, false, false, false], today: 2 })
+})
+
+test('剩下的張數分成複習、新句子和重練，選範圍時只算那一類', () => {
+  const progress = [seen('repair-001', NOW - DAY), { ...seen('repair-002', NOW + DAY), introducedAt: NOW }]
+  const input = { deck, progress, reviews: [review('repair-002', 'again')], now: NOW }
+  const all = buildQueue(input)
+  expect(all.parts).toEqual({ review: 1, fresh: 4, retry: 1 })
+  expect(all.remaining).toBe(6)
+  expect(buildQueue({ ...input, tag: 'dining' }).parts).toEqual({ review: 0, fresh: 4, retry: 0 })
 })
 
 test('App 更新內建句子：改過的不覆蓋，沒改過的換新', () => {

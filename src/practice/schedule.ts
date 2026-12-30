@@ -68,8 +68,14 @@ export type QueueInput = {
   extraNew?: { dayStart: number; count: number }
 }
 
-/** done 是今天已經練完、不會再出現的張數 */
-export type Queue = { next?: DeckCard; done: number; remaining: number; unseen: number }
+/** done 是今天已經練完、不會再出現的張數。remaining 由 parts 三種加起來：複習、新句子、說不出來要重練的。 */
+export type Queue = {
+  next?: DeckCard
+  done: number
+  remaining: number
+  parts: { review: number; fresh: number; retry: number }
+  unseen: number
+}
 
 /** 今天的練習佇列完全由紀錄算出來，中途關掉 App 也能接著練 */
 export function buildQueue({ deck, progress, reviews, now, tag, extraNew }: QueueInput): Queue {
@@ -91,10 +97,9 @@ export function buildQueue({ deck, progress, reviews, now, tag, extraNew }: Queu
   const extra = extraNew?.dayStart === today ? extraNew.count : 0
   const unseen = newCardOrder(deck).filter((c) => !progressById.has(c.id) && inTag(c))
 
-  const main = [
-    ...due.filter(inTag).slice(0, Math.max(0, REVIEWS_PER_DAY - reviewed)),
-    ...unseen.slice(0, Math.max(0, newQuota + extra - introduced)),
-  ]
+  const review = due.filter(inTag).slice(0, Math.max(0, REVIEWS_PER_DAY - reviewed))
+  const fresh = unseen.slice(0, Math.max(0, newQuota + extra - introduced))
+  const main = [...review, ...fresh]
   const retries = deck
     .filter((c) => lastToday.get(c.id)?.rating === 'again' && inTag(c))
     .sort((a, b) => lastToday.get(a.id)!.index - lastToday.get(b.id)!.index)
@@ -105,15 +110,16 @@ export function buildQueue({ deck, progress, reviews, now, tag, extraNew }: Queu
     next: retryReady ? retry : (main[0] ?? retry),
     done: deck.filter((c) => lastToday.has(c.id) && lastToday.get(c.id)?.rating !== 'again' && inTag(c)).length,
     remaining: main.length + retries.length,
+    parts: { review: review.length, fresh: fresh.length, retry: retries.length },
     unseen: unseen.length,
   }
 }
 
-/** 本週（星期一開始）練了幾天 */
-export function daysPracticedThisWeek(reviews: Review[], now: number): number {
-  const weekday = (new Date(dayStart(now)).getDay() + 6) % 7
-  const monday = dayStart(now, -weekday)
-  return new Set(reviews.filter((r) => r.at >= monday).map((r) => dayStart(r.at))).size
+/** 本週一到日各有沒有練，today 是今天的位置（0 是星期一） */
+export function practiceWeek(reviews: Review[], now: number): { days: boolean[]; today: number } {
+  const today = (new Date(dayStart(now)).getDay() + 6) % 7
+  const practised = new Set(reviews.map((r) => dayStart(r.at)))
+  return { days: Array.from({ length: 7 }, (_, i) => practised.has(dayStart(now, i - today))), today }
 }
 
 /** 練完後的小結。firstTry 是今天第一次遇到就說得出來的張數。 */

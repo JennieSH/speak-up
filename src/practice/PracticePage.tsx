@@ -11,10 +11,11 @@ import { animationEnd } from '../ui/motion'
 import { Select } from '../ui/Select'
 import { useDeck } from '../ui/useDeck'
 import { PracticeCard } from './PracticeCard'
-import { buildQueue, daysPracticedThisWeek, summarizeToday } from './schedule'
+import { buildQueue, practiceWeek, summarizeToday } from './schedule'
 import { Setup } from './Setup'
 
 const DAYS_GOAL = 5
+const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日']
 
 type Props = {
   practising: boolean
@@ -93,8 +94,20 @@ export function PracticePage({ practising, onPractisingChange, onOpenSettings, o
   const firstActivity = Math.min(...reviews.slice(0, 1).map((r) => r.at), ...cards.map((c) => c.createdAt))
   const needsBackup = shouldRemindBackup(meta, firstActivity, now)
   const done = queue.remaining === 0
-  const days = daysPracticedThisWeek(reviews, now)
+  const week = practiceWeek(reviews, now)
+  const days = week.days.filter(Boolean).length
   const summary = summarizeToday({ deck, progress, reviews, now })
+  // 選了範圍時，練完那一類不代表今天都練完了
+  const others = done && tag ? buildQueue({ ...data, deck, now, extraNew: meta.extraNew }).remaining : 0
+  const parts = [
+    ['複習', queue.parts.review],
+    ['新句子', queue.parts.fresh],
+    ['重練', queue.parts.retry],
+  ].flatMap(([name, count]) => (count ? `${name} ${count} 張` : []))
+  const start = () => {
+    setNow(Date.now())
+    onPractisingChange(true)
+  }
 
   if (!deck.length) {
     return (
@@ -124,7 +137,8 @@ export function PracticePage({ practising, onPractisingChange, onOpenSettings, o
           有新版本。<button onClick={() => updateServiceWorker(true)}>更新</button>
         </p>
       )}
-      {needsBackup && (
+      {/* 一次只提醒一件事，小螢幕才放得下開始按鈕 */}
+      {needsBackup && !needRefresh && (
         <p className="notice">
           <span>30 天沒備份了</span>
           <button onClick={onOpenSettings}>去備份</button>
@@ -139,15 +153,39 @@ export function PracticePage({ practising, onPractisingChange, onOpenSettings, o
       )}
 
       <div className="today">
-        <p className={done ? 'done-title' : undefined}>{done ? '今天練完了' : '今天還有'}</p>
-        {!done && (
-          <p className="count">
-            {queue.remaining} <span>張</span>
-          </p>
+        {!done ? (
+          <>
+            <p>今天還有</p>
+            <p className="count">
+              {queue.remaining} <span>張</span>
+            </p>
+            <p className="muted">{parts.join('，')}</p>
+          </>
+        ) : others > 0 ? (
+          <>
+            <p className="done-title">這個範圍練完了</p>
+            <p className="muted">全部情境還有 {others} 張</p>
+          </>
+        ) : (
+          <>
+            <p className="done-title">今天練完了</p>
+            {summary.practised > 0 && (
+              <p className="muted">
+                練了 {summary.practised} 張{summary.firstTry > 0 && `，${summary.firstTry} 張第一次就說出來`}
+              </p>
+            )}
+            {summary.dueTomorrow > 0 && <p className="muted">明天要複習 {summary.dueTomorrow} 張</p>}
+          </>
         )}
-        <div className="week" aria-hidden="true">
-          {Array.from({ length: DAYS_GOAL }, (_, i) => (
-            <span key={i} className={i < days ? 'done' : undefined} />
+      </div>
+
+      <div className="group week">
+        <div className="weekdays" aria-hidden="true">
+          {WEEKDAYS.map((name, i) => (
+            <span key={name} className={i === week.today ? 'now' : undefined}>
+              {name}
+              <i className={week.days[i] ? 'done' : undefined} />
+            </span>
           ))}
         </div>
         <p className="muted">
@@ -155,40 +193,31 @@ export function PracticePage({ practising, onPractisingChange, onOpenSettings, o
         </p>
       </div>
 
-      {done && summary.practised > 0 && (
-        <div className="group">
-          <p className="cell">
-            <span>今天練了</span>
-            <strong>{summary.practised} 張</strong>
-          </p>
-          <p className="cell">
-            <span>第一次就說出來</span>
-            <strong>{summary.firstTry} 張</strong>
-          </p>
-          <p className="cell">
-            <span>明天要複習</span>
-            <strong>{summary.dueTomorrow} 張</strong>
-          </p>
-        </div>
-      )}
-
       <div className="home-actions">
-        <Select
-          label="練習範圍"
-          value={tag ?? ''}
-          options={[['', '全部情境'], ...tagOptionsIn(deck)]}
-          onChange={(value) => setTag(value || undefined)}
-        />
+        <div className="group">
+          <Select
+            cell
+            label="練習範圍"
+            value={tag ?? ''}
+            options={[['', '全部情境'], ...tagOptionsIn(deck)]}
+            onChange={(value) => setTag(value || undefined)}
+          />
+        </div>
 
         {!done && (
+          <button className="primary wide" onClick={start}>
+            開始練習
+          </button>
+        )}
+        {others > 0 && (
           <button
             className="primary wide"
             onClick={() => {
-              setNow(Date.now())
-              onPractisingChange(true)
+              setTag(undefined)
+              start()
             }}
           >
-            開始練習
+            練全部情境
           </button>
         )}
         {done && queue.unseen > 0 && (
