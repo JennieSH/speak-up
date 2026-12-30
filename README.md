@@ -70,7 +70,7 @@ The app never sends anything to an AI by itself. Only what you paste there is sh
 
 Best when you **already know how to say it in English**.
 
-1. Go to **句子** (Sentences) and tap **新增** (Add).
+1. Go to **句子** (Sentences) and tap **＋**.
 2. Fill in the situation in Chinese and the English sentence. The other fields are optional.
 3. Tap **儲存** (Save).
 

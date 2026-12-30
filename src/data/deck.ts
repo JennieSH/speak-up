@@ -49,6 +49,15 @@ export function tagOptionsIn(deck: DeckCard[] = []) {
   return tagOptions(ownTopics(deck).map((t) => t.tag)).filter(([tag]) => used.has(tag))
 }
 
+export type SortOrder = 'newest' | 'oldest'
+
+/** 自己新增的句子依建立時間排。內建句子沒有新增時間，維持原本順序，視為最舊的。 */
+export function sortDeck(deck: DeckCard[], order: SortOrder): DeckCard[] {
+  const mine = deck.filter((c) => c.source === 'mine').sort((a, b) => a.createdAt - b.createdAt)
+  const builtin = deck.filter((c) => c.source !== 'mine')
+  return order === 'newest' ? [...mine.reverse(), ...builtin] : [...builtin, ...mine]
+}
+
 /** 自己記的依建立時間排最前面，其餘由各情境輪流 */
 export function newCardOrder(deck: DeckCard[]): DeckCard[] {
   const mine = deck.filter((c) => c.source === 'mine').sort((a, b) => a.createdAt - b.createdAt)

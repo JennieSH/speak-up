@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import type { Tag } from '../content/sentences'
+import { tagName, type Tag } from '../content/sentences'
 import { createCard, deleteCard, resetCard, saveCard } from '../data/actions'
-import { tagOptionsIn, type DeckCard } from '../data/deck'
+import { sortDeck, tagOptionsIn, type DeckCard, type SortOrder } from '../data/deck'
 import { CardForm } from './CardForm'
 import { ConfirmButton } from './ConfirmButton'
 import { Icon } from './Icon'
@@ -13,6 +13,7 @@ export function SentencesPage({ startAdding }: { startAdding: boolean }) {
   const deck = useDeck()
   const [picked, setTag] = useState<Tag | ''>('')
   const [search, setSearch] = useState('')
+  const [order, setOrder] = useState<SortOrder>('newest')
   const [editing, setEditing] = useState<DeckCard | 'new' | undefined>(startAdding ? 'new' : undefined)
 
   const options = tagOptionsIn(deck)
@@ -20,33 +21,51 @@ export function SentencesPage({ startAdding }: { startAdding: boolean }) {
   const tag = options.some(([key]) => key === picked) ? picked : ''
   const card = editing === 'new' ? undefined : editing
   const query = search.trim().toLowerCase()
-  const shown = deck?.filter(
+  const shown = deck && sortDeck(deck, order).filter(
     (c) => (!tag || c.tag === tag) && (!query || `${c.situation} ${c.answer}`.toLowerCase().includes(query)),
   )
 
+  /** 清單內容換了就回到第一句，不會停在中間 */
+  const fromTop = <T,>(set: (value: T) => void) => (value: T) => {
+    set(value)
+    scrollTo(0, 0)
+  }
+  const changeSearch = fromTop(setSearch)
+
   return (
     <>
-      <header className="bar">
-        <h1>句子</h1>
-        <button onClick={() => setEditing('new')}>新增</button>
-      </header>
+      <h1>句子</h1>
       <div className="filters">
         <input
           type="search"
           aria-label="搜尋"
           placeholder="搜尋中英文"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => changeSearch(e.target.value)}
         />
-        <Select label="分類" hideLabel value={tag} options={[['', '全部分類'], ...options]} onChange={setTag} />
+        <Select label="分類" hideLabel value={tag} options={[['', '全部分類'], ...options]} onChange={fromTop(setTag)} />
+        <button className="primary" aria-label="新增句子" onClick={() => setEditing('new')}>
+          <Icon name="add" />
+        </button>
       </div>
+      <div className="list-head">
       <p className="muted">
         {shown?.length
           ? `${shown.length} 句，點一下可以編輯`
           : deck?.length
             ? '沒有符合的句子'
-            : deck && '目前沒有句子，可以按「新增」，或到設定打開分類'}
+            : deck && '目前沒有句子，可以按「＋」新增，或到設定打開分類'}
       </p>
+      {!!shown?.length && (
+        <button
+          aria-label={`排序：${order === 'newest' ? '新到舊' : '舊到新'}，按一下切換`}
+          onClick={() => fromTop(setOrder)(order === 'newest' ? 'oldest' : 'newest')}
+        >
+          <Icon name="sort" />
+          {order === 'newest' ? '新到舊' : '舊到新'}
+        </button>
+      )}
+      </div>
       <ul className="group list" hidden={!shown?.length}>
         {shown?.map((c) => (
           <li key={c.id}>
@@ -56,7 +75,9 @@ export function SentencesPage({ startAdding }: { startAdding: boolean }) {
               <span lang="en" className="muted one-line">
                 {c.answer}
               </span>
-              {c.source !== 'builtin' && <span className="badge">{c.source === 'mine' ? '我的' : '改過'}</span>}
+              {/* 已經選了分類，就不重複標示 */}
+              {!tag && <span className="badge">{tagName(c.tag)}</span>}
+              {c.source === 'edited' && <span className="badge">改過</span>}
               </span>
               <Icon name="next" />
             </button>

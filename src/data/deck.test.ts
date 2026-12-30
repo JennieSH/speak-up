@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { sentences } from '../content/sentences'
 import { buildQueue, schedule } from '../practice/schedule'
-import { activeDeck, mergeDeck, newCardOrder, ownTopics, tagOptionsIn, TOPICS } from './deck'
+import { activeDeck, mergeDeck, newCardOrder, ownTopics, sortDeck, tagOptionsIn, TOPICS } from './deck'
 
 const NOW = new Date('2027-01-13T10:00:00').getTime()
 const DAY = 86_400_000
@@ -55,4 +55,13 @@ test('「其他」有句子才列出，排在自訂分類後面，自訂分類�
   const deck = mergeDeck([], [{ ...sentences[0]!, id: 'mine-1', tag: 'other', createdAt: 1 }])
   expect(activeDeck(deck, ['other'])).toEqual([])
   expect(activeDeck(deck, ['housing'])).toHaveLength(1)
+})
+
+test('新到舊時自己新增的排最前面，舊到新時排最後，內建句子順序不變', () => {
+  const builtin = sentences.slice(0, 2)
+  const edited = { ...builtin[1]!, answer: '改過', createdAt: 9 }
+  const cards = mergeDeck(builtin, [{ ...mine, id: 'b', createdAt: 2 }, { ...mine, id: 'a', createdAt: 1 }, edited])
+  const ids = (order: 'newest' | 'oldest') => sortDeck(cards, order).map((c) => c.id)
+  expect(ids('newest')).toEqual(['b', 'a', builtin[0]!.id, builtin[1]!.id])
+  expect(ids('oldest')).toEqual([builtin[0]!.id, builtin[1]!.id, 'a', 'b'])
 })
