@@ -76,7 +76,7 @@ export const restoreBuiltin = () =>
     await updateMeta({ hiddenTags: (await getMeta()).hiddenTags?.filter(isCustomTag) ?? [] })
   })
 
-/** 刪掉這支手機上的所有資料，回到第一次使用的狀態。同一個 transaction，不會只清一半。 */
+/** 刪掉這個裝置上的所有資料，回到第一次使用的狀態。同一個 transaction，不會只清一半。 */
 export const clearAll = () =>
   db.transaction('rw', db.tables, async () => {
     await Promise.all(db.tables.map((table) => table.clear()))

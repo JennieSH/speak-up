@@ -66,7 +66,7 @@ export function SettingsPage({ onCleared }: { onCleared: () => void }) {
       <h1>設定</h1>
       <h2>備份與匯出</h2>
       <p className="lead">
-        資料只存在這支手機，<strong>從主畫面移除 App 或換手機就會消失</strong>。
+        資料只存在這個裝置，<strong>從主畫面移除 App 或換裝置就會消失</strong>。
       </p>
       <div className="group">
         <section className="block">
