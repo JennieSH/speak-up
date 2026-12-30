@@ -8,7 +8,7 @@ import { SettingsPage } from './SettingsPage'
 import { Toaster } from './Toast'
 import { useAutoPersistence } from './usePersistentStorage'
 
-const PAGES = { practice: '練習', capture: '記一句', sentences: '句子', settings: '設定' } as const
+const PAGES = { practice: '練習', sentences: '句子', capture: '記一句', settings: '設定' } as const
 type Page = keyof typeof PAGES
 
 export function App() {
