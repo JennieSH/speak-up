@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- 從說不出口的小點，到完整的聲波。底色和主要按鈕相同。 -->
+  <rect width="512" height="512" fill="#b23a27"/>
+  <rect x="74" y="236" width="40" height="40" rx="20" fill="#e79a8c"/>
+  <rect x="128" y="236" width="40" height="40" rx="20" fill="#e79a8c"/>
+  <rect x="182" y="236" width="40" height="40" rx="20" fill="#e79a8c"/>
+  <rect x="238" y="196" width="36" height="120" rx="18" fill="#faf8f5"/>
+  <rect x="292" y="146" width="36" height="220" rx="18" fill="#faf8f5"/>
+  <rect x="346" y="106" width="36" height="300" rx="18" fill="#faf8f5"/>
+  <rect x="400" y="166" width="36" height="180" rx="18" fill="#faf8f5"/>
+</svg>
