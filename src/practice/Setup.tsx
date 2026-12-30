@@ -3,6 +3,7 @@ import type { Tag } from '../content/sentences'
 import { updateMeta } from '../data/db'
 import { TOPICS } from '../data/deck'
 import { TopicSwitches } from '../ui/TopicSwitches'
+import { Wave } from '../ui/Wave'
 
 type Props = { onAddSentence: () => void; onOpenSettings: () => void }
 
@@ -13,6 +14,9 @@ export function Setup({ onAddSentence, onOpenSettings }: Props) {
 
   return (
     <div className="home setup">
+      <span className="logo">
+        <Wave />
+      </span>
       <h1>你想練哪些情境？</h1>
       <p className="muted">之後可以到「設定」的「題庫」隨時調整，也能加入自己的句子。</p>
       <TopicSwitches hidden={hidden} onChange={setHidden} />

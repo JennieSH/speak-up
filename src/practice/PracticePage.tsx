@@ -10,6 +10,7 @@ import { Icon } from '../ui/Icon'
 import { animationEnd } from '../ui/motion'
 import { Select } from '../ui/Select'
 import { useDeck } from '../ui/useDeck'
+import { Wave } from '../ui/Wave'
 import { PracticeCard } from './PracticeCard'
 import { buildQueue, practiceWeek, summarizeToday } from './schedule'
 import { Setup } from './Setup'
@@ -109,10 +110,17 @@ export function PracticePage({ practising, onPractisingChange, onOpenSettings, o
     onPractisingChange(true)
   }
 
+  const title = (
+    <h1 className="with-wave">
+      開口說
+      <Wave />
+    </h1>
+  )
+
   if (!deck.length) {
     return (
       <div className="home">
-        <h1>開口說</h1>
+        {title}
         <div className="today">
           <p className="done-title">{cards.length ? '分類都關掉了' : '還沒有句子'}</p>
           <p className="muted">新增句子，或到設定打開分類，就能開始練習。</p>
@@ -131,7 +139,7 @@ export function PracticePage({ practising, onPractisingChange, onOpenSettings, o
 
   return (
     <div className="home">
-      <h1>開口說</h1>
+      {title}
       {needRefresh && (
         <p className="notice">
           有新版本。<button onClick={() => updateServiceWorker(true)}>更新</button>
